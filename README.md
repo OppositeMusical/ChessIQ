@@ -301,9 +301,9 @@ Each developer owns a vertical feature slice, including frontend UI, API/service
 
 | Developer | Frontend ownership | Services and logic |
 | --- | --- | --- |
-| Dev 1 — Player Intelligence | Search, profiles, rating graphs, leaderboards | Player/leaderboard services, typed models, rating/statistics logic |
-| Dev 2 — Game Intelligence | Game history, chessboard, replay, opening charts | Game services, shared API client, NDJSON parsing, chess state, opening calculations |
-| Dev 3 — User Intelligence | Login, comparisons, dashboard, favorites | Auth context, route guards, comparison service, storage, head-to-head logic |
+| Dev 1 ([@yalm3414](https://github.com/yalm3414)) — Player Intelligence | Search, profiles, rating graphs, leaderboards | Player/leaderboard services, typed models, rating/statistics logic |
+| Dev 2 ([@Shylie](https://github.com/Shylie)) — Game Intelligence | Game history, chessboard, replay, opening charts | Game services, shared API client, NDJSON parsing, chess state, opening calculations |
+| Dev 3 ([@OppositeMusical](https://github.com/OppositeMusical)) — User Intelligence | Login, comparisons, dashboard, favorites | Auth context, route guards, comparison service, storage, head-to-head logic |
 
 Shared: UI conventions, accessibility, test review, README maintenance, and final integration. Dev 1 coordinates Vite setup and navigation, Dev 2 coordinates the home page and API client, and Dev 3 coordinates routing and shared theme.
 
