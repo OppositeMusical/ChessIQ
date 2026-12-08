@@ -2,6 +2,8 @@
 
 **Play smarter. Know your game.**
 
+🕒 **Estimated reading time: 12–15 minutes**
+
 ChessIQ is a planned responsive chess performance analytics and player scouting application built with React and TypeScript, powered by the public [Lichess REST API](https://lichess.org/api). It will help chess enthusiasts discover players, understand rating progression, compare competitors, and study completed games through interactive visualizations.
 
 > **Project status:** Planning and initial directory scaffolding. Application code, dependencies, and tests have not yet been implemented. Features and commands below describe the intended implementation.
