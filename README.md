@@ -2,7 +2,7 @@
 
 **Play smarter. Know your game.**
 
-ChessIQ is a planned responsive chess performance analytics and player scouting application powered by the public [Lichess REST API](https://lichess.org/api). It will help chess enthusiasts discover players, understand rating progression, compare competitors, and study completed games through interactive visualizations.
+ChessIQ is a planned responsive chess performance analytics and player scouting application built with React and TypeScript, powered by the public [Lichess REST API](https://lichess.org/api). It will help chess enthusiasts discover players, understand rating progression, compare competitors, and study completed games through interactive visualizations.
 
 > **Project status:** Planning and initial directory scaffolding. Application code, dependencies, and tests have not yet been implemented. Features and commands below describe the intended implementation.
 
@@ -29,7 +29,7 @@ ChessIQ is a planned responsive chess performance analytics and player scouting 
 This project is designed for the P2 Simple React Frontend assignment and a team of three developers. It will demonstrate:
 
 - React functional components, hooks, props, composition, and state management.
-- TypeScript and modern JavaScript (ES6+).
+- TypeScript as the primary development language, using modern JavaScript (ES6+) features.
 - Client-side routing with both public and protected pages.
 - Asynchronous REST API consumption, search, filtering, and detailed views.
 - Form validation, loading indicators, empty states, and meaningful error messages.
@@ -105,8 +105,8 @@ Advanced analytics are descriptive, not guarantees of future performance. Engine
 
 | Technology | Purpose |
 | --- | --- |
-| React + TypeScript | Component-based frontend and typed interfaces |
-| JavaScript (ES6+) | Application logic and asynchronous programming |
+| React | Component-based frontend and reusable UI |
+| TypeScript | Primary language for React components (.tsx), API services, data models, utilities and asynchronous application logic (.ts) |
 | Vite + Node.js + npm | Development tooling and package management |
 | HTML5 / CSS3 | Semantic, responsive layouts |
 | React Router | Client-side navigation and protected pages |
@@ -268,7 +268,7 @@ git clone https://github.com/OppositeMusical/ChessIQ.git
 cd ChessIQ
 ```
 
-**Current state:** This clone contains the project scaffold and documentation, not a runnable app. Coordinate initial Vite setup in a dedicated pull request; since the directory already contains files, scaffold into a temporary directory and merge the generated files without deleting the planned folders.
+**Current state:** This clone contains the project scaffold and documentation, not a runnable app. Coordinate initial Vite setup using the React + TypeScript (`react-ts`) template in a dedicated pull request; since the directory already contains files, scaffold into a temporary directory and merge the generated files without deleting the planned folders.
 
 ### After initialization
 
