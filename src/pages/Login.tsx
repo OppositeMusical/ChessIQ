@@ -7,7 +7,7 @@
  */
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-
+import { Button, Card} from "react-bootstrap";
 
 export function Login(){
     const {login, register} = useAuth();
@@ -19,9 +19,7 @@ export function Login(){
     // If they opened /login directly there's no state, so fall back to the dashboard.
     // `?.` stops (giving undefined) instead of crashing when a value is null/undefined,
     // and `??` then supplies the fallback.
-    // FIXME: this should be '/dashboard'. Without the leading slash React Router
-    // treats it as relative to the current page and goes to /login/dashboard.
-    const from = (location.state as {from?: {pathname: string} } | null)?.from?.pathname ?? 'dashboard';
+    const from = (location.state as {from?: {pathname: string} } | null)?.from?.pathname ?? '/dashboard';
 
     async function demoLogin() {
         // Try to log in to the demo account. If it doesn't exist yet in this
@@ -37,11 +35,18 @@ export function Login(){
 
     }
 
-    return (
-        <main>
-            <h1>Log in</h1>
-            {/* type="button" so it never acts as a form submit button. */}
-            <button type="button" onClick={demoLogin}>Temporary: demo login</button>
-        </main>
+     return (
+        // A centered card no wider than 420px; mx-auto = auto left/right margins.
+        // No <main> here: AppLayout provides it.
+        <Card className="mx-auto" style={{ maxWidth: 420 }}>
+            <Card.Body>
+                {/* Still an <h1> for screen readers, but sized like an h3. */}
+                <h1 className="h3 mb-3">Log in</h1>
+                {/* w-100 = full width. Bootstrap's Button defaults to variant="primary". */}
+                <Button type="button" onClick={demoLogin} className="w-100">
+                    Temporary: demo login
+                </Button>
+            </Card.Body>
+        </Card>
     )
 }
