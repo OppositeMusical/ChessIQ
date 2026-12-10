@@ -4,12 +4,30 @@
  * In App.tsx it's the parent route of all the others, so it renders once and stays
  * on screen while <Outlet /> swaps in the current page below it.
  *
- * TODO (US-36): show "Log out" and the username here when the user is logged in.
+ * Right-hand side: a "Log in" link when logged out, or the username and a
+ * "Log out" button when logged in (US-36).
  */
-import { Container, Nav, Navbar } from "react-bootstrap";
-import { NavLink, Outlet } from "react-router-dom";
+import { Button, Container, Nav, Navbar } from "react-bootstrap";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+
 
 export function AppLayout() {
+    // session is null when logged out; otherwise it has the username to show.
+    const {session, logout} = useAuth();
+    const navigate = useNavigate();
+
+    async function handleLogout() {
+        // Go home FIRST and wait for the navigation to finish, THEN log out.
+        // If we logged out first while on a protected page like /dashboard,
+        // ProtectedRoute would see "logged out" and redirect to /login instead.
+        // `replace` swaps the current history entry, so Back doesn't return
+        // to the protected page.
+
+        await navigate('/', {replace: true});
+        logout();
+        
+    }
     return (
         <>
             {/* Navbar renders a <nav>, so the aria-label goes here.
@@ -37,9 +55,23 @@ export function AppLayout() {
                             <Nav.Link as={NavLink} to="/compare" eventKey="/compare">Compare</Nav.Link>
                             <Nav.Link as={NavLink} to="/dashboard" eventKey="/dashboard">Dashboard</Nav.Link>
                         </Nav>
-                        {/* Right-hand side: account links. Step 6 swaps this for username + Log out. */}
-                        <Nav>
-                            <Nav.Link as={NavLink} to="/login" eventKey="/login">Log in</Nav.Link>
+                        {/* Right-hand side: account controls.
+                            align-items-md-center lines the text and button up vertically on md+ screens. */}
+                        <Nav className="align-items-md-center">
+                            {session ? (
+                                <>
+                                    {/* Navbar.Text = plain text styled to match the navbar. */}
+                                    <Navbar.Text className="me-md-3">
+                                        Signed in as <strong>{session.username}</strong>
+                                    </Navbar.Text>
+                                    <Button type="button" variant="outline-light" size="sm" onClick={handleLogout}>
+                                        Log out
+                                    </Button>
+                                
+                                </>
+                            ) :(
+                                <Nav.Link as={NavLink} to="/login" eventKey="/login">Log in</Nav.Link>
+                            )}
                         </Nav>
                     </Navbar.Collapse>
                 </Container>
