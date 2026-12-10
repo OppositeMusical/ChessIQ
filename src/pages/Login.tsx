@@ -9,7 +9,7 @@
 
 import { useRef, useState, type SubmitEvent} from "react";
 import{ Alert, Button, Card, Form, Spinner} from "react-bootstrap";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { validCredentials } from "../services/authService";
 import type { CredentialErrors } from "../types/auth";
@@ -177,6 +177,10 @@ export function Login(){
                 <Button type="button" variant="outline-secondary" className="w-100" onClick={handleDemoLogin}>
                     Use demo account
                 </Button>
+                {/* Pass location.state along so the "return to the page you wanted" redirect still works. */}
+                <p className="mt-3 mb-0 text-center">
+                    New to ChessIQ? <Link to="/register" state={location.state}>Create an account</Link>
+                </p>
             </Card.Body>
         </Card>
     )

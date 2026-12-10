@@ -47,6 +47,20 @@ describe('Navbar account controls', () => {
         expect(logInLink()).toBeNull();
     });
 
+    it('shows a "Register" link when logged out that opens the register page', () => {
+        renderAppAt('/');
+        fireEvent.click(screen.getByRole('link', { name: 'Register' }));
+
+        expect(window.location.pathname).toBe('/register');
+        expect(pageHeading('Create an account')).toBeTruthy();
+    });
+
+    it('hides the "Register" link when logged in', async () => {
+        await register('magnus', 'password1');
+        renderAppAt('/');
+        expect(screen.queryByRole('link', { name: 'Register' })).toBeNull();
+    });
+
     it('still shows the signed-in state after a refresh (US-37)', async () => {
         await register('magnus', 'password1');
         renderAppAt('/players'); // A fresh render = a page reload.

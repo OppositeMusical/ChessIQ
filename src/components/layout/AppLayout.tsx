@@ -70,7 +70,10 @@ export function AppLayout() {
                                 
                                 </>
                             ) :(
+                                <>
                                 <Nav.Link as={NavLink} to="/login" eventKey="/login">Log in</Nav.Link>
+                                <Nav.Link as={NavLink} to="/register" eventKey="/register">Register</Nav.Link>
+                                </>
                             )}
                         </Nav>
                     </Navbar.Collapse>
