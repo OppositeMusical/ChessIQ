@@ -108,6 +108,7 @@ Advanced analytics are descriptive, not guarantees of future performance. Engine
 | Technology | Purpose |
 | --- | --- |
 | React | Component-based frontend and reusable UI |
+| React-Bootstrap + Bootstrap 5 | UI components, responsive grid and form styling (team decision) |
 | TypeScript | Primary language for React components (.tsx), API services, data models, utilities and asynchronous application logic (.ts) |
 | Vite + Node.js + npm | Development tooling and package management |
 | HTML5 / CSS3 | Semantic, responsive layouts |
@@ -119,7 +120,7 @@ Advanced analytics are descriptive, not guarantees of future performance. Engine
 | Recharts (proposed) | Rating charts and visual analytics |
 | Chess.js + React Chessboard (proposed) | Standard chess move processing and board display |
 | Lucide React (optional) | Interface icons |
-| Vitest + React Testing Library (proposed) | Automated tests |
+| Vitest + React Testing Library | Automated tests (jsdom environment) |
 | Git / GitHub | Version control, issues, reviews, and collaboration |
 
 ## Architecture
@@ -255,6 +256,24 @@ Suggested stored data:
 
 This is not production security: users can modify browser storage and the route guard is only a UI restriction. Do not request or store real Lichess passwords, secret API tokens, or sensitive personal information. Store saved content under each demo user's identifier.
 
+### Demo account
+
+To try the protected pages quickly, click **Use demo account** on `/login`. It logs in as:
+
+| Username | Password |
+| --- | --- |
+| `demo` | `password1` |
+
+The account is created in your browser the first time you use it, so each browser has its own separate demo account and saved data. Everyone using the same browser shares it.
+
+### How it works
+
+- Accounts are stored in `localStorage` under `chessiq:users`; the current login is stored under `chessiq:session` and survives a page refresh.
+- Passwords are stored as SHA-256 hashes, never as plain text. This avoids keeping readable passwords in storage but is **not** real security.
+- Usernames are 3–20 letters, numbers, underscores or hyphens and are not case-sensitive. Passwords must be at least 8 characters.
+- Components use the `useAuth()` hook (`session`, `isAuthenticated`, `login`, `register`, `logout`). Store per-user data under `session.userId`.
+- Protected pages are wrapped in `<ProtectedRoute>` in `src/App.tsx`. Logged-out users are redirected to `/login` and returned to the page they asked for after logging in.
+
 ## Getting started
 
 ### Prerequisites
@@ -291,7 +310,7 @@ Planned commands, once configured:
 | `npm run build` | Create production build |
 | `npm run preview` | Preview the production build |
 | `npm run lint` | Run linting |
-| `npm test` | Run automated tests |
+| `npm test` | Run automated tests in watch mode (`npx vitest run` runs them once) |
 
 No API keys should be necessary for the MVP. Any later deployment configuration should be documented and secrets must never be committed.
 
