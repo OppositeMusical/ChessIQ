@@ -20,6 +20,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import { PlaceholderPage } from './components/common/PlaceholderPage'
 import { Login } from './pages/Login'
 import { ProtectedRoute } from './routes/ProtectedRoute'
+import { Register } from './pages/Register'
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
         {/* `index` = the page shown at exactly "/". */}
         <Route index element={<PlaceholderPage title="ChessIQ" />} />
         <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
 
         {/* Player Intelligence (Dev 1) */}
         <Route path="players" element={<PlaceholderPage title="Player search" />} />

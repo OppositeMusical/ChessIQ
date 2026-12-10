@@ -7,9 +7,13 @@
  */
 export function PlaceholderPage({ title}: {title: string}) {
     return (
-        <main>
-            <h1>{title}</h1>
-            <p>Coming soon.</p>
-        </main>
+        // py-5 = vertical padding; text-center centers the text.
+        // <section>, not <main>: AppLayout already wraps every page in <main>.
+        <section className="py-5 text-center">
+            {/* display-5 = Bootstrap's large heading style. */}
+            <h1 className="display-5">{title}</h1>
+            {/* lead = slightly larger intro text; text-body-secondary = muted gray. */}
+            <p className="lead text-body-secondary">Coming soon.</p>
+        </section>
     )
 }
