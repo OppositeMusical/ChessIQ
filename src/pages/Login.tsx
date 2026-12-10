@@ -165,7 +165,7 @@ export function Login(){
                             <>
                                 {/* aria-hidden: the "Logging in…" text already says what's happening. */}
                                 <Spinner size="sm" aria-hidden="true" className="me-2"/>
-                                Loggin in...
+                                Logging in...
                             </>
                         ) : (
                             'Log in'
