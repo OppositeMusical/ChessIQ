@@ -4,11 +4,14 @@
 }
 
 .chessboard {
+  color: #888;
   font-family: "Chess";
-  font-size: 200%;
+  font-size: 250%;
+  outline: 5px solid black;
   display: grid;
-  grid-template-rows: repeat(8, 50px);
-  grid-template-columns: repeat(8, 50px);
+  width: 24vw;
+  grid-template-rows: repeat(8, 3vw);
+  grid-template-columns: repeat(8, 3vw);
 }
 
 
@@ -16,6 +19,7 @@
   display: grid;
   align-items: center;
   justify-content: center;
+  margin: 0;
 }
 
 .chessboardItemOdd:nth-child(even) {
@@ -31,6 +35,7 @@
   display: grid;
   align-items: center;
   justify-content: center;
+  margin: 0;
 }
 
 .chessboardItemEven:nth-child(odd) {

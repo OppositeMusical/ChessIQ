@@ -21,6 +21,7 @@ import { PlaceholderPage } from './components/common/PlaceholderPage'
 import { Login } from './pages/Login'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { Register } from './pages/Register'
+import ChessBoardComponent from './components/chess/ChessBoardComponent'
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="players/:username/openings" element={<PlaceholderPage title="Openings" />} />
         <Route path="leaderboards" element={<PlaceholderPage title="Leaderboards" />} />
         <Route path="games/:gameId" element={<PlaceholderPage title="Game analysis" />} />
+        <Route path="testgame" element={<ChessBoardComponent />}></Route>
 
         {/* User Intelligence (Dev 3) */}
         <Route path="compare" element={<PlaceholderPage title="Compare players" />} />
