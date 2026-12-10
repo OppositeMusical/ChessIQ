@@ -1,0 +1,108 @@
+export interface PerfStat {
+  games: number;
+  rating: number;
+  rd: number;
+  prog: 19;
+  rank?: number;
+  prov?: boolean;
+}
+
+export interface PuzzleModePerfStat {
+  runs: number;
+  score: number;
+}
+
+export interface PlayerPerfs {
+  chess960?: PerfStat;
+  atomic?: PerfStat;
+  racingKings?: PerfStat;
+  ultraBullet?: PerfStat;
+  blitz?: PerfStat;
+  kingOfTheHill?: PerfStat;
+  threeCheck?: PerfStat;
+  antichess?: PerfStat;
+  crazyhouse?: PerfStat;
+  bullet?: PerfStat;
+  correspondence?: PerfStat;
+  horde?: PerfStat;
+  puzzle?: PerfStat;
+  classical?: PerfStat;
+  rapid?: PerfStat;
+  storm?: PuzzleModePerfStat;
+  racer?: PuzzleModePerfStat;
+  streak?: PuzzleModePerfStat;
+}
+
+export interface GameCount {
+  all: number;
+  rated: number;
+  draw: number;
+  loss: number;
+  win: number;
+  bookmark?: number;
+  playing?: number;
+  import?: number;
+  me?: number;
+}
+
+export interface PlayerTrophy {
+  type: string;
+  name: string;
+  perf?: string;
+  top?: number;
+  date?: number;
+  icon?: string;
+  url?: string;
+}
+
+export interface LichessProfileDetails {
+  flag?: string;
+  location?: string;
+  bio?: string;
+  realName?: string;
+  fideRating?: number;
+  uscfRating?: number;
+  ecfRating?: number;
+  links?: string;
+}
+
+export interface LichessUserResponse {
+  id: string;
+  username: string;
+  title?: string;
+  patron?: boolean;
+  disabled?: boolean;
+  tosViolation?: boolean;
+  perfs?: PlayerPerfs;
+  createdAt?: number;
+  seenAt?: number;
+  playTime?: {
+    total: number;
+    tv?: number;
+  };
+  profile?: LichessProfileDetails;
+  url?: string;
+  count?: GameCount;
+  trophies?: PlayerTrophy[];
+}
+
+export interface LichessUserStatusResponse {
+  id: string;
+  name: string;
+  online?: boolean;
+  playing?: boolean;
+  playingId?: string;
+  signal?: number;
+}
+
+export interface PlayerStatus {
+  isOnline: boolean;
+  isPlaying: boolean;
+  playingId?: string;
+  signal?: number;
+}
+
+export interface PlayerProfileData {
+  user: LichessUserResponse;
+  status: PlayerStatus;
+}

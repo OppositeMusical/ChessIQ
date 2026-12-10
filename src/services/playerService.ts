@@ -1,0 +1,68 @@
+import type {
+  LichessUserResponse,
+  LichessUserStatusResponse,
+  PlayerProfileData,
+  PlayerStatus,
+} from "../types/player";
+
+const LICHESS_BASE_URL = "https://lichess.org";
+
+export function validateUsername(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return "Please enter a Lichess username.";
+  if (trimmed.length < 2 || trimmed.length > 30) {
+    return "Username must be between 2 and 30 characters.";
+  }
+  if (!/^[a-zA-Z0-9_-]+$/.test(trimmed)) {
+    return "Username can only contain letters, numbers, underscores, and hyphens.";
+  }
+  return null;
+}
+
+export async function fetchPlayerProfile(
+  username: string,
+): Promise<LichessUserResponse> {
+  const trimmedUser = encodeURIComponent(username.trim());
+  const url = `${LICHESS_BASE_URL}/api/user/${trimmedUser}?trophies=true&profile=true&rank=true&fideId=false`;
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+  });
+
+  if (response.status === 404) {
+    throw new Error(`Player "${trimmedUser}" was not found on Lichess`);
+  }
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch player profile: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export async function fetchPlayerStatus(
+  username: string,
+): Promise<PlayerStatus> {
+  const trimmedUser = encodeURIComponent(username.trim());
+  const url = `${LICHESS_BASE_URL}/api/users/status?ids=${trimmedUser}&withSignal=true&withGameIds=true&withGameMetas=true`;
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+  });
+
+  const list: LichessUserStatusResponse[] = await response.json();
+  const entry = list[0];
+
+  return {
+    isOnline: Boolean(entry?.online),
+    isPlaying: Boolean(entry?.playing),
+    playingId: entry?.playingId,
+    signal: entry?.signal,
+  };
+}
+
+export async function fetchFullPlayerData(
+  username: string,
+): Promise<PlayerProfileData> {
+  const user = await fetchPlayerProfile(username);
+  const status = await fetchPlayerStatus(username);
+  return { user, status };
+}

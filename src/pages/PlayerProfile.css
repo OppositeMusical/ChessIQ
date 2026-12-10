@@ -1,0 +1,38 @@
+.player-profile {
+  display: grid;
+  /* Equal outer columns keep the profile centered on the screen. */
+  grid-template-columns: minmax(400px, 1fr) minmax(0, 1000px) minmax(400px, 1fr);
+  gap: 12px;
+  padding-inline: 16px;
+  align-items: start;
+}
+
+.player-profile-main {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.player-profile-stats {
+  grid-column: 3;
+  display: grid;
+  gap: 12px;
+  width: 400px;
+  max-width: 100%;
+}
+
+@media (max-width: 1279px) {
+  .player-profile {
+    grid-template-columns: minmax(0, 1000px);
+    justify-content: center;
+  }
+
+  .player-profile-main,
+  .player-profile-stats {
+    grid-column: 1;
+  }
+
+  .player-profile-stats {
+    justify-self: center;
+  }
+}
