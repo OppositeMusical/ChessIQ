@@ -10,6 +10,8 @@
   outline: 5px solid black;
   display: grid;
   width: 24vw;
+  height: 24vw;
+  margin: 1vw;
   grid-template-rows: repeat(8, 3vw);
   grid-template-columns: repeat(8, 3vw);
 }

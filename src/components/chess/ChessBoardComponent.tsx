@@ -1,38 +1,7 @@
-import { useState } from 'react'
 import './ChessBoardComponent.css'
-import { ChessBoard, ChessMoves } from '../../types/ChessBoardTypes';
+import type { GameState } from '../../pages/GameViewer';
 
-type ChessBoardComponentState = {
-  board: ChessBoard,
-  currentMove: number
-  moves: ChessMoves
-};
-
-function ChessBoardComponent({ pgn }: { pgn: string }) {
-  let [state, setState] = useState<ChessBoardComponentState>({
-    board: new ChessBoard,
-    currentMove: 0,
-    moves: new ChessMoves(pgn)
-  });
-
-  function doMove() {
-    if (state.currentMove < state.moves.moves.length) {
-      state.board.doMove(state.moves.moves[state.currentMove]);
-      state.currentMove += 1;
-
-      setState({ ...state });
-    }
-  }
-
-  function undoMove() {
-    if (state.currentMove > 0) {
-      state.currentMove -= 1;
-      state.board.undoMove(state.moves.moves[state.currentMove]);
-
-      setState({ ...state });
-    }
-  }
-
+function ChessBoardComponent({ state }: { state: GameState }) {
   return (
     <>
       <div className="chessboard">
@@ -108,8 +77,6 @@ function ChessBoardComponent({ pgn }: { pgn: string }) {
         <p className="chessboardItemEven">{state.board.getIcon("G1")}</p>
         <p className="chessboardItemEven">{state.board.getIcon("H1")}</p>
       </div>
-      <button onClick={doMove}>Next move</button>
-      <button onClick={undoMove}>Previous move</button>
     </>
   )
 }

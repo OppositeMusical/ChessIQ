@@ -21,8 +21,7 @@ import { PlaceholderPage } from './components/common/PlaceholderPage'
 import { Login } from './pages/Login'
 import { ProtectedRoute } from './routes/ProtectedRoute'
 import { Register } from './pages/Register'
-import ChessBoardComponent from './components/chess/ChessBoardComponent'
-import GameViewer from './components/chess/GameViewer'
+import GameViewer from './pages/GameViewer'
 
 export default function App() {
   return (
@@ -43,7 +42,6 @@ export default function App() {
         <Route path="players/:username/openings" element={<PlaceholderPage title="Openings" />} />
         <Route path="leaderboards" element={<PlaceholderPage title="Leaderboards" />} />
         <Route path="games/:gameId" element={<GameViewer />} />
-        <Route path="testgame" element={<ChessBoardComponent pgn="1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. Bxf7+" />}></Route>
 
         {/* User Intelligence (Dev 3) */}
         <Route path="compare" element={<PlaceholderPage title="Compare players" />} />
