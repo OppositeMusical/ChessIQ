@@ -1,3 +1,4 @@
+import { Box, Card, CardContent, Stack, Typography } from "@mui/material";
 import type { LichessUserResponse, PlayerStatus } from "../../types/player";
 import { formatDate, formatTimeAgo } from "../../utils/FormatDate";
 
@@ -10,58 +11,72 @@ export function PlayerProfileCard({ user, status }: PlayerProfileCardProps) {
   const count = user.count;
 
   return (
-    <div className="card-group player-profile-main">
-      <div className="card">
-        <div className="card-body" style={{ textAlign: "left" }}>
-          <h4 className="card-title">
-            {user.title && (
-              <span style={{ marginRight: "8px", color: "gold" }}>
-                {user.title}
-              </span>
-            )}
-
-            {user.username}
-            {user.profile?.flag && (
-              <img
-                src={`https://flagcdn.com/w40/${user.profile?.flag.toLowerCase()}.png`}
-                alt={`${user.profile?.flag} flag`}
-                style={{ marginLeft: "8px" }}
-              />
-            )}
-          </h4>
-
-          <p className="card-subtitle fg-3">
-            {status.isOnline ? "Online" : "Offline"}{" "}
-            {status.isPlaying ? "In Game" : "Not Playing"}
-          </p>
+    <Card variant="outlined" sx={{ textAlign: "left" }}>
+      <CardContent>
+        <Stack spacing={2}>
+          <Stack spacing={0.5}>
+            <Stack
+              direction="row"
+              spacing={1}
+              useFlexGap
+              sx={{ alignItems: "center", flexWrap: "wrap" }}
+            >
+              <Typography variant="h5" component="h1">
+                {user.title && (
+                  <Box component="span" sx={{ mr: 1, color: "warning.main" }}>
+                    {user.title}
+                  </Box>
+                )}
+                {user.username}
+              </Typography>
+              {user.profile?.flag && (
+                <Box
+                  component="img"
+                  src={`https://flagcdn.com/w40/${user.profile.flag.toLowerCase()}.png`}
+                  alt={`${user.profile.flag} flag`}
+                  sx={{ width: 40, height: "auto" }}
+                />
+              )}
+            </Stack>
+            <Typography variant="body2" color="text.secondary">
+              {status.isOnline ? "Online" : "Offline"}{" "}
+              {status.isPlaying ? "In Game" : "Not Playing"}
+            </Typography>
+          </Stack>
           {user.profile?.bio && (
-            <>
-              <h4 className="card-title">Bio</h4>
-              <p className="card-text">{user.profile?.bio}</p>
-            </>
+            <Stack spacing={0.5}>
+              <Typography variant="h6" component="h2">
+                Bio
+              </Typography>
+              <Typography variant="body2">{user.profile.bio}</Typography>
+            </Stack>
           )}
-          <h4>Games:</h4>
-          <p>
-            All: {count?.all} | Rated: {count?.rated} | Wins: {count?.win} |
-            Loss: {count?.loss} | Draw: {count?.draw}
-          </p>
-          <p className="card-text">
+          <Stack spacing={0.5}>
+            <Typography variant="h6" component="h2">
+              Games
+            </Typography>
+            <Typography variant="body2">
+              All: {count?.all} | Rated: {count?.rated} | Wins: {count?.win} |
+              Loss: {count?.loss} | Draw: {count?.draw}
+            </Typography>
+          </Stack>
+          <Typography variant="caption" color="text.secondary">
             {user.createdAt && (
-              <small className="fg-2">
+              <>
                 {"Member Since: "}
                 {formatDate(new Date(user.createdAt))}
-              </small>
+              </>
             )}
             {user.seenAt && (
-              <small className="fg-2">
-                {" | Last Seen: "}
+              <>
+                {user.createdAt ? " | Last Seen: " : "Last Seen: "}
                 {formatTimeAgo(new Date(user.seenAt))}
                 {" ago"}
-              </small>
+              </>
             )}
-          </p>
-        </div>
-      </div>
-    </div>
+          </Typography>
+        </Stack>
+      </CardContent>
+    </Card>
   );
 }

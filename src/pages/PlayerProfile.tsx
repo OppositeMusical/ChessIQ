@@ -4,8 +4,8 @@ import type { PlayerProfileData } from "../types/player";
 import { fetchFullPlayerData } from "../services/playerService";
 import PlayerModeList from "../components/players/PlayerModeList";
 import { PlayerProfileCard } from "../components/players/PlayerProfileCard";
-import { PlayerSearchForm } from "../components/players/PlayerSearchForm";
-import "./PlayerProfile.css";
+import { Box, Grid } from "@mui/material";
+import { Players } from "./Players";
 
 export function PlayerProfile() {
   const { username } = useParams();
@@ -39,16 +39,16 @@ export function PlayerProfile() {
   }, [username]);
 
   if (loading) {
-    return <p>Loading prifle for {username}...</p>;
+    return <p>Loading profile for {username}...</p>;
   }
 
   if (error || !data) {
     return (
       <>
-        <p role="alert" style={{ color: "red" }}>
+        <Players />
+        <p role="alert" style={{ color: "red", textAlign: "center" }}>
           {error || "Player not Found"}
         </p>
-        <PlayerSearchForm initialValue={username ?? ""} />
       </>
     );
   }
@@ -56,9 +56,15 @@ export function PlayerProfile() {
   const { user, status } = data;
   console.log(user);
   return (
-    <div className="player-profile">
-      <PlayerProfileCard user={user} status={status} />
-      <PlayerModeList user={user} />
-    </div>
+    <Box sx={{ flexGrow: 1 }}>
+      <Grid container spacing={2} sx={{ justifyContent: "center" }}>
+        <Grid sx={{ width: "800px" }}>
+          <PlayerProfileCard user={user} status={status} />
+        </Grid>
+        <Grid>
+          <PlayerModeList user={user} />
+        </Grid>
+      </Grid>
+    </Box>
   );
 }

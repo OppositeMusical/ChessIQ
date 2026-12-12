@@ -1,3 +1,4 @@
+import { Card, CardContent, Stack, Typography } from "@mui/material";
 import { CORE_GAMES, PUZZLE_MODES } from "../../constants/playerModes";
 import type { LichessUserResponse } from "../../types/player";
 
@@ -7,68 +8,59 @@ interface PlayerModeListProps {
 
 function PlayerModeList({ user }: PlayerModeListProps) {
   return (
-    <div className="player-profile-stats" style={{ maxWidth: "300px" }}>
+    <Stack spacing={1.5}>
       {CORE_GAMES.map((mode) => {
         const perf = user.perfs?.[mode];
-
-        if (!perf)
-          return (
-            <div className="card" key={mode}>
-              <div className="card-body">
-                <h4 className="card-title">{mode.toLocaleUpperCase()}</h4>
-                <p className="card-text">Games: 0</p>
-              </div>
-            </div>
-          );
+        const games = perf?.games ?? 0;
 
         return (
-          <div className="card" key={mode}>
-            <div className="card-body">
-              <h4 className="card-title">{mode.toLocaleUpperCase()}</h4>
-              <p className="card-text">
-                Games: {perf?.games}
-                {perf?.games === 0 ? null : ` | Rating: ${perf?.rating}`}
-              </p>
-              {!perf?.prov && (
-                <small>
-                  Rank: {perf?.rank}
-                  {(perf?.prog ?? 0) > 0 ? (
-                    <span style={{ color: "green" }}> +{perf?.prog}</span>
-                  ) : (
-                    <span style={{ color: "red" }}> {perf?.prog}</span>
-                  )}
-                </small>
+          <Card key={mode}>
+            <CardContent>
+              <Typography variant="h6" component="h2">
+                {mode.toLocaleUpperCase()}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Games: {games}
+                {games > 0 ? ` | Rating: ${perf?.rating}` : null}
+              </Typography>
+              {perf && !perf.prov && (
+                <Typography variant="body2">
+                  Rank: {perf.rank}
+                  <Typography
+                    component="span"
+                    variant="inherit"
+                    sx={{
+                      color: perf.prog > 0 ? "success.main" : "error.main",
+                    }}
+                  >
+                    {perf.prog > 0 ? ` +${perf.prog}` : ` ${perf.prog}`}
+                  </Typography>
+                </Typography>
               )}
-            </div>
-          </div>
+            </CardContent>
+          </Card>
         );
       })}
 
       {PUZZLE_MODES.map((mode) => {
         const perf = user.perfs?.[mode];
-        if (!perf)
-          return (
-            <div className="card" key={mode}>
-              <div className="card-body">
-                <h4 className="card-title">{mode.toLocaleUpperCase()}</h4>
-                <p className="card-text">Runs: 0</p>
-              </div>
-            </div>
-          );
+        const runs = perf?.runs ?? 0;
 
         return (
-          <div className="card" key={mode}>
-            <div className="card-body">
-              <h4 className="card-title">{mode.toLocaleUpperCase()}</h4>
-              <p className="card-text">
-                Runs: {perf?.runs}
-                {perf?.runs === 0 ? null : ` | Score: ${perf?.score}`}
-              </p>
-            </div>
-          </div>
+          <Card key={mode}>
+            <CardContent>
+              <Typography variant="h6" component="h2">
+                {mode.toLocaleUpperCase()}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Runs: {runs}
+                {runs > 0 ? ` | Score: ${perf?.score}` : null}
+              </Typography>
+            </CardContent>
+          </Card>
         );
       })}
-    </div>
+    </Stack>
   );
 }
 
