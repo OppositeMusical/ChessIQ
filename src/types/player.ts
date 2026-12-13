@@ -2,7 +2,7 @@ export interface PerfStat {
   games: number;
   rating: number;
   rd: number;
-  prog: 19;
+  prog: number;
   rank?: number;
   prov?: boolean;
 }
