@@ -1,4 +1,4 @@
-import { Card, CardContent, Typography } from "@mui/material";
+import { Box, Card, CardContent, Typography } from "@mui/material";
 import type { RatingHistory } from "../../types/player";
 import { LineChart } from "@mui/x-charts/LineChart";
 interface RatingHistoryChartProps {
@@ -12,12 +12,26 @@ export function RatingHistoryChart({ history }: RatingHistoryChartProps) {
   const dates = history.points.map((point) => point.date);
   const ratings = history.points.map((point) => point.rating);
 
+  const highestRating = Math.max(...ratings);
+  const lowestRating = Math.min(...ratings);
+  const currentRating = ratings[ratings.length - 1];
   return (
     <Card variant="outlined">
       <CardContent>
         <Typography variant="h6">
           {history.gameMode.toLocaleUpperCase()} Rating History
         </Typography>
+        <Box sx={{ display: "flex", gap: 5, justifyContent: "center" }}>
+          <Typography component="span" color="success">
+            Highest Rating: {highestRating}
+          </Typography>
+          <Typography component="span" color="textPrimary">
+            Current Rating: {currentRating}
+          </Typography>
+          <Typography component="span" color="error">
+            Lowest Rating: {lowestRating}
+          </Typography>
+        </Box>
 
         <LineChart
           xAxis={[

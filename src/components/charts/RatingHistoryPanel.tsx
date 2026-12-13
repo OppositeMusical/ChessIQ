@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { RatingHistory, RatingTimeRange } from "../../types/player";
-import { CORE_GAMES } from "../../constants/playerModes";
 import {
   Box,
   FormControl,

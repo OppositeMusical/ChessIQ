@@ -1,5 +1,3 @@
-import type { CORE_GAMES } from "../constants/playerModes";
-
 export interface PerfStat {
   games: number;
   rating: number;
