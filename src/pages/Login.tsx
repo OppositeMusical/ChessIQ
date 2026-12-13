@@ -20,7 +20,9 @@ export function Login(){
     const location = useLocation();
     // If ProtectedRoute sent the user here, it saved the page they wanted in
     // location.state.from. Otherwise, fall back to the dashboard.
-    const from = (location.state as {from?: {pathname: string} } | null)?.from?.pathname ?? '/dashboard';
+    // `search` keeps a query string such as ?p1=magnus&p2=hikaru (US-45).
+    const fromLocation = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
+    const from = fromLocation ? fromLocation.pathname + (fromLocation.search ?? '') : '/dashboard';
 
 
     // Controlled inputs: React state is the source of truth for what's typed.

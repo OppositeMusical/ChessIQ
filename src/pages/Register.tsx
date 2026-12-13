@@ -39,7 +39,9 @@ export function Register() {
     const {isAuthenticated, register } = useAuth();
     const location = useLocation();
     // Same as Login: return to the page the user originally wanted, or the dashboard.
-    const from = (location.state as {from?: {pathname: string } } | null)?.from?.pathname ?? '/dashboard';
+    // `search` keeps a query string such as ?p1=magnus&p2=hikaru (US-45).
+    const fromLocation = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
+    const from = fromLocation ? fromLocation.pathname + (fromLocation.search ?? '') : '/dashboard';
 
     const [values, setValues] = useState<RegisterValues>({ username: '', password: '', confirmPassword: ''});
     const [errors, setErrors] = useState<RegisterErrors>({});

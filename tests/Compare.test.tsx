@@ -6,6 +6,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "../src/context/AuthProvider";
 import { Compare } from "../src/pages/Compare";
+import { Login } from "../src/pages/Login";
+import { getSession, logout, register } from "../src/services/authService";
+import { getSavedComparisons, saveComparison } from "../src/services/savedComparisonService";
 import { makeUser, mockLichess } from "./lichessMock";
 
 // Shows the current URL so tests can check what the page put in it.
@@ -20,7 +23,7 @@ function renderCompare(url = "/compare") {
             <AuthProvider>
                 <Routes>
                     <Route path="/compare" element={<Compare />} />
-                    <Route path="/login" element={<h1>Log in</h1>} />
+                    <Route path="/login" element={<Login />} />
                 </Routes>
                 <LocationProbe />
             </AuthProvider>
@@ -251,5 +254,67 @@ describe("Win rates and opening preferences (US-44)", () => {
 
         fireEvent.click(await screen.findByRole("button", { name: "Load recent games" }));
         expect(await screen.findByText("Couldn't load magnus's games (HTTP 404).")).toBeTruthy();
+    });
+});
+
+describe("Saving comparisons (US-45)", () => {
+    function mockProfiles() {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+        });
+    }
+
+    it("asks logged-out users to log in, then returns them to the comparison", async () => {
+        await register("demo", "password1");
+        logout(); // register() also logs in, so log out to start logged out.
+        mockProfiles();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("link", { name: "Log in to save" }));
+        fireEvent.change(screen.getByLabelText("Username"), { target: { value: "demo" } });
+        fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password1" } });
+        fireEvent.click(screen.getByRole("button", { name: "Log in" }));
+
+        expect(await screen.findByRole("button", { name: "Save comparison" })).toBeTruthy();
+        expect(currentUrl()).toBe("/compare?p1=magnus&p2=hikaru");
+    });
+
+    it("saves and unsaves the comparison for the logged-in user", async () => {
+        await register("demo", "password1");
+        mockProfiles();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Save comparison" }));
+        const userId = getSession()!.userId;
+        expect(getSavedComparisons(userId)).toMatchObject([{ playerA: "Magnus", playerB: "Hikaru" }]);
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove from saved" }));
+        expect(getSavedComparisons(userId)).toEqual([]);
+    });
+
+    it("lists saved comparisons and opens one", async () => {
+        await register("demo", "password1");
+        saveComparison(getSession()!.userId, "Magnus", "Hikaru");
+        mockProfiles();
+        renderCompare("/compare");
+
+        fireEvent.click(screen.getByRole("link", { name: /Magnus vs Hikaru/ }));
+        expect(currentUrl()).toBe("/compare?p1=Magnus&p2=Hikaru");
+        expect(await screen.findByRole("button", { name: "Remove from saved" })).toBeTruthy();
+    });
+
+    it("removes a saved comparison from the list", async () => {
+        await register("demo", "password1");
+        saveComparison(getSession()!.userId, "Magnus", "Hikaru");
+        renderCompare("/compare");
+
+        fireEvent.click(screen.getByRole("button", { name: "Remove Magnus vs Hikaru" }));
+        expect(screen.getByText(/Nothing saved yet/)).toBeTruthy();
+    });
+
+    it("shows no saved list when logged out", () => {
+        renderCompare("/compare");
+        expect(screen.queryByRole("heading", { name: "Saved comparisons" })).toBeNull();
     });
 });

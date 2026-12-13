@@ -11,6 +11,7 @@ import { RatingComparisonTable } from "./RatingComparisonTable";
 import { RatingHistorySection } from "./RatingHistorySection";
 import { HeadToHeadSection } from "./HeadToHeadSection";
 import { GameStatsSection } from "./GameStatsSection";
+import { SaveComparisonButton } from "./SaveComparisonButton";
 import { fetchComparisonProfiles } from "../../services/comparisonService";
 import type { LichessUserResponse } from "../../types/player";
 
@@ -38,9 +39,19 @@ export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) 
     const [a, b] = profiles.data;
     return (
         <Stack spacing={4}>
-            <Typography variant="h5" component="h2">
-                <PlayerName user={a} /> vs <PlayerName user={b} />
-            </Typography>
+            {/* Heading on the left, actions on the right (stacked on phones). */}
+            <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={2}
+                sx={{ justifyContent: "space-between", alignItems: { sm: "center" } }}
+            >
+                <Typography variant="h5" component="h2">
+                    <PlayerName user={a} /> vs <PlayerName user={b} />
+                </Typography>
+                <Stack direction="row" spacing={1}>
+                    <SaveComparisonButton playerA={a.username} playerB={b.username} />
+                </Stack>
+            </Stack>
             <RatingComparisonTable a={a} b={b} />
             <RatingHistorySection a={a} b={b} />
             <HeadToHeadSection a={a} b={b} />
