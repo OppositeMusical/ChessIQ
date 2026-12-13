@@ -117,7 +117,7 @@ Advanced analytics are descriptive, not guarantees of future performance. Engine
 | Lichess REST API | Public player, game, and leaderboard data |
 | React Context + hooks | Authentication and shared application state |
 | LocalStorage / SessionStorage | Demo session and saved preferences |
-| Recharts (proposed) | Rating charts and visual analytics |
+| MUI X Charts | Rating charts and visual analytics (matches the MUI theme) |
 | Chess.js + React Chessboard (proposed) | Standard chess move processing and board display |
 | Lucide React (optional) | Interface icons |
 | Vitest + React Testing Library | Automated tests (jsdom environment) |
@@ -210,7 +210,7 @@ ChessIQ/
 | `/players/:username/openings` | Opening analytics | Public |
 | `/leaderboards` | Ranked players | Public |
 | `/games/:gameId` | Completed game details and replay | Public |
-| `/compare` | Player comparison | Public |
+| `/compare?p1=&p2=` | Player comparison; the URL is the shareable report | Public (saving needs login) |
 | `/dashboard` | Personal dashboard | Protected |
 | `/favorites` | Saved players and games | Protected |
 
@@ -242,6 +242,14 @@ Base URL: `https://lichess.org`. Consult the [API reference](https://lichess.org
 - Count results from the selected player's perspective; exclude unfinished/aborted games from win-rate denominators. Label sample size, selected filters and unavailable values.
 - Calculate opening analytics from the exported games where metadata is available rather than relying on the authenticated Opening Explorer API.
 - Limit initial game replay support to completed standard chess games. Use the starting position and move notation supplied by the export.
+
+### Player comparison (Epic 8)
+
+- `/compare?p1=<user>&p2=<user>` holds the whole comparison, so a reload, the Back button, saved comparisons and shared links all reopen it.
+- All comparison requests go through `src/services/apiClient.ts`, which sends one request at a time, blocks new requests for 60 seconds after an HTTP 429 and caches JSON for the session.
+- Loading a comparison makes five requests: two profiles, two rating histories and the crosstable. Recent games (the last 50 per player) download only when the user clicks **Load recent games**, because exports are slow and use up a lot of the rate limit.
+- Head-to-head shows Lichess's crosstable score (win = 1, draw = ½). The endpoint doesn't give separate win and draw counts.
+- Saved comparisons are stored per demo user under `chessiq:comparisons:<userId>`.
 
 ## Authentication and storage
 
