@@ -7,21 +7,21 @@
 import { Alert, Box, CircularProgress, Link as MuiLink, Stack, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync";
+import { RatingComparisonTable } from "./RatingComparisonTable";
 import { fetchComparisonProfiles } from "../../services/comparisonService";
 import type { LichessUserResponse } from "../../types/player";
 
-
-interface ComparisonResultsProps{
+interface ComparisonResultsProps {
     playerA: string;
     playerB: string;
 }
 
-export function ComparisonResults({playerA, playerB}: ComparisonResultsProps) {
-    const profiles = useAsync(`${playerA} | ${playerB}`, () => fetchComparisonProfiles(playerA, playerB));
+export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) {
+    const profiles = useAsync(`${playerA}|${playerB}`, () => fetchComparisonProfiles(playerA, playerB));
 
-    if(profiles.status === "loading" || profiles.status === "idle") {
+    if (profiles.status === "loading" || profiles.status === "idle") {
         return (
-            <Stack direction="row" spacing={2} sx= {{alignItems: "center", py: 4}}>
+            <Stack direction="row" spacing={2} sx={{ alignItems: "center", py: 4 }}>
                 <CircularProgress size={24} aria-hidden="true" />
                 <Typography>Loading players...</Typography>
             </Stack>
@@ -32,23 +32,23 @@ export function ComparisonResults({playerA, playerB}: ComparisonResultsProps) {
         return <Alert severity="error">{profiles.error}</Alert>;
     }
 
-    const [a,b] = profiles.data;
+    const [a, b] = profiles.data;
     return (
         <Stack spacing={4}>
             <Typography variant="h5" component="h2">
                 <PlayerName user={a} /> vs <PlayerName user={b} />
             </Typography>
+            <RatingComparisonTable a={a} b={b} />
         </Stack>
     );
 }
 
 /** The player's title (GM, IM...) and name, linking to their profile page. */
-
-function PlayerName({user}: {user: LichessUserResponse}) {
+function PlayerName({ user }: { user: LichessUserResponse }) {
     return (
         <MuiLink component={Link} to={`/players/${user.username}`} underline="hover">
             {user.title && (
-                <Box component="span" sx={{color: "warning.main", mr: 0.5}}>
+                <Box component="span" sx={{ color: "warning.main", mr: 0.5 }}>
                     {user.title}
                 </Box>
             )}

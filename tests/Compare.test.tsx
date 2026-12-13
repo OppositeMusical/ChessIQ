@@ -118,3 +118,26 @@ describe("Searching for two players (US-40)", () => {
         expect(fetchMock).not.toHaveBeenCalled();
     });
 });
+
+describe("Ratings side by side (US-41)", () => {
+    it("shows both ratings and the difference for each mode", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus", { perfs: { blitz: { rating: 2900, games: 500, rd: 45, prog: 3 } } }),
+            "/api/user/hikaru": makeUser("Hikaru", { perfs: { blitz: { rating: 2850, games: 900, rd: 45, prog: -2 } } }),
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        const row = await screen.findByRole("row", { name: /Blitz/ });
+        expect(row.textContent).toBe("Blitz29002850+50");
+        expect(screen.getByRole("columnheader", { name: "Magnus" })).toBeTruthy();
+    });
+
+    it("says so when neither player has a rating", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+        expect(await screen.findByText("Neither player has a rating yet.")).toBeTruthy();
+    });
+});
