@@ -77,7 +77,8 @@ export function AppLayout() {
         <>
             {/* AppBar renders a <header>; the <nav> inside it is the "Main" landmark.
                 position="static" = it scrolls away with the page instead of floating. */}
-            <AppBar position="static" sx={{ bgcolor: "grey.900", mb: 4 }}>
+            {/* displayPrint: "none" leaves the navbar out of printed pages. */}
+            <AppBar position="static" sx={{ bgcolor: "grey.900", mb: 4, displayPrint: "none" }}>
                 {/* Container centers the content and limits its width on large screens. */}
                 <Container>
                     <Toolbar component="nav" aria-label="Main" disableGutters sx={{ gap: 1 }}>
