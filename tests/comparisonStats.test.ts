@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
     buildRatingRows,
     formatDiff,
+    formatScore,
     formatMode,
     formatRating,
     latestRatings,
     mergeRatingHistories,
     sharedSeriesNames,
+    toHeadToHead,
 } from "../src/utils/comparisonStats";
 import type { PerfStat } from "../src/types/player";
 import { makeUser } from "./lichessMock";
@@ -112,5 +114,25 @@ describe("mergeRatingHistories (US-42)", () => {
         const points = mergeRatingHistories(a, [{ name: "blitz", points: [[2023, 5, 1, 1400]] }], "blitz");
         expect(latestRatings(points)).toEqual({ a: 1520, b: 1400 });
         expect(latestRatings([])).toEqual({ a: null, b: null });
+    });
+});
+
+describe("head-to-head (US-43)", () => {
+    it("reads scores by lowercase id", () => {
+        const crosstable = { users: { magnus: 12.5, hikaru: 7.5 }, nbGames: 20 };
+        expect(toHeadToHead(crosstable, "Magnus", "HIKARU")).toEqual({ scoreA: 12.5, scoreB: 7.5, games: 20 });
+    });
+
+    it("treats a missing player as 0 points", () => {
+        expect(toHeadToHead({ users: {}, nbGames: 0 }, "a", "b")).toEqual({ scoreA: 0, scoreB: 0, games: 0 });
+    });
+
+    it.each([
+        [0, "0"],
+        [0.5, "½"],
+        [3, "3"],
+        [12.5, "12½"],
+    ])("formatScore(%j) is %j", (score, text) => {
+        expect(formatScore(score)).toBe(text);
     });
 });

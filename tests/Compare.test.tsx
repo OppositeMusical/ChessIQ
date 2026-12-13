@@ -185,3 +185,26 @@ describe("Rating histories on one graph (US-42)", () => {
         expect(await screen.findByText(/don't have rating history in any of the same game modes/)).toBeTruthy();
     });
 });
+
+describe("Head-to-head results (US-43)", () => {
+    const profiles = {
+        "/api/user/magnus": makeUser("Magnus"),
+        "/api/user/hikaru": makeUser("Hikaru"),
+    };
+
+    it("shows each player's score and the number of games", async () => {
+        mockLichess({ ...profiles, "/api/crosstable/magnus/hikaru": { users: { magnus: 12.5, hikaru: 7.5 }, nbGames: 20 } });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        expect(await screen.findByText("12½")).toBeTruthy();
+        expect(screen.getByText("7½")).toBeTruthy();
+        expect(screen.getByText("over 20 games")).toBeTruthy();
+    });
+
+    it("says when the players have never played each other", async () => {
+        mockLichess({ ...profiles, "/api/crosstable/magnus/hikaru": { users: { magnus: 0, hikaru: 0 }, nbGames: 0 } });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        expect(await screen.findByText("Magnus and Hikaru haven't played each other on Lichess.")).toBeTruthy();
+    });
+});

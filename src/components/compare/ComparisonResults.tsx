@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync";
 import { RatingComparisonTable } from "./RatingComparisonTable";
 import { RatingHistorySection } from "./RatingHistorySection";
+import { HeadToHeadSection } from "./HeadToHeadSection";
 import { fetchComparisonProfiles } from "../../services/comparisonService";
 import type { LichessUserResponse } from "../../types/player";
 
@@ -41,6 +42,7 @@ export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) 
             </Typography>
             <RatingComparisonTable a={a} b={b} />
             <RatingHistorySection a={a} b={b} />
+            <HeadToHeadSection a={a} b={b} />
         </Stack>
     );
 }

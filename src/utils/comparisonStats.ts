@@ -6,7 +6,7 @@
  */
 import { CORE_GAMES } from "../constants/playerModes";
 import type { LichessUserResponse, PerfStat } from "../types/player";
-import type { HistoryPoint, RatingHistorySeries, RatingRow } from "../types/comparison";
+import type { Crosstable, HeadToHead, HistoryPoint, RatingHistorySeries, RatingRow } from "../types/comparison";
 
 /** The perf if the player has played at least one game in it, otherwise undefined. */
 function played(perf?: PerfStat): PerfStat | undefined {
@@ -92,4 +92,24 @@ export function latestRatings(points: HistoryPoint[]): { a: number | null; b: nu
     const lastA = points.findLast((point) => point.a !== null);
     const lastB = points.findLast((point) => point.b !== null);
     return { a: lastA?.a ?? null, b: lastB?.b ?? null };
+}
+
+/**
+ * Reads each player's score out of the crosstable (US-43). Lichess keys `users` by
+ * LOWERCASE user id, so "Magnus" is looked up as "magnus".
+ */
+export function toHeadToHead(crosstable: Crosstable, idA: string, idB: string): HeadToHead {
+    return {
+        scoreA: crosstable.users[idA.toLowerCase()] ?? 0,
+        scoreB: crosstable.users[idB.toLowerCase()] ?? 0,
+        games: crosstable.nbGames,
+    };
+}
+
+/** Scores count a draw as ½, so 12.5 is shown as "12½" and 0.5 as "½". */
+export function formatScore(score: number): string {
+    const whole = Math.floor(score);
+    const hasHalf = score - whole >= 0.5;
+    if (!hasHalf) return `${whole}`;
+    return whole === 0 ? "½" : `${whole}½`;
 }

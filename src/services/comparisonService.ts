@@ -7,7 +7,7 @@
 import { NotFoundError, lichessJson } from "./apiClient";
 import { validateUsername } from "./playerService";
 import type { LichessUserResponse } from "../types/player";
-import type { RatingHistorySeries } from "../types/comparison";
+import type { Crosstable, RatingHistorySeries } from "../types/comparison";
 
 /** Validation messages for the two-player form. {} = both names are fine. */
 export interface ComparisonErrors {
@@ -58,4 +58,11 @@ export function fetchRatingHistories(
     const history = (username: string) =>
         lichessJson<RatingHistorySeries[]>(`/api/user/${encodeURIComponent(username)}/rating-history`);
     return Promise.all([history(playerA), history(playerB)]);
+}
+
+/** The head-to-head score between the two players (US-43). */
+export function fetchCrosstable(playerA: string, playerB: string): Promise<Crosstable> {
+    return lichessJson<Crosstable>(
+        `/api/crosstable/${encodeURIComponent(playerA)}/${encodeURIComponent(playerB)}`,
+    );
 }
