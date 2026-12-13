@@ -23,6 +23,7 @@ import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { Register } from "./pages/Register";
 import { PlayerProfile } from "./pages/PlayerProfile";
 import { Players } from "./pages/Players";
+import { Compare } from "./pages/Compare";
 
 export default function App() {
   return (
@@ -57,10 +58,7 @@ export default function App() {
         />
 
         {/* User Intelligence (Dev 3) */}
-        <Route
-          path="compare"
-          element={<PlaceholderPage title="Compare players" />}
-        />
+        <Route path="compare" element={<Compare />} />
 
         {/* Everything inside this route requires login (US-39). */}
         <Route element={<ProtectedRoute />}>
