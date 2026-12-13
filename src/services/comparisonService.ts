@@ -4,10 +4,10 @@
  * Every request goes through apiClient, so they run one at a time and respect
  * Lichess's rate limits.
  */
-
 import { NotFoundError, lichessJson } from "./apiClient";
 import { validateUsername } from "./playerService";
 import type { LichessUserResponse } from "../types/player";
+import type { RatingHistorySeries } from "../types/comparison";
 
 /** Validation messages for the two-player form. {} = both names are fine. */
 export interface ComparisonErrors {
@@ -20,11 +20,11 @@ export function validateComparison(playerA: string, playerB: string): Comparison
     const errors: ComparisonErrors = {};
     const errorA = validateUsername(playerA);
     const errorB = validateUsername(playerB);
-    if(errorA) errors.playerA = errorA;
-    if(errorB) errors.playerB = errorB;
+    if (errorA) errors.playerA = errorA;
+    if (errorB) errors.playerB = errorB;
 
     // Lichess usernames aren't case-sensitive, so "Magnus" and "magnus" are the same player.
-    if(!errorA && !errorB && playerA.trim().toLowerCase() === playerB.trim().toLowerCase()) {
+    if (!errorA && !errorB && playerA.trim().toLowerCase() === playerB.trim().toLowerCase()) {
         errors.playerB = "Choose a different player to compare with.";
     }
     return errors;
@@ -48,4 +48,14 @@ export function fetchComparisonProfiles(
     playerB: string,
 ): Promise<[LichessUserResponse, LichessUserResponse]> {
     return Promise.all([fetchComparisonProfile(playerA), fetchComparisonProfile(playerB)]);
+}
+
+/** Both players' rating histories, one series per game mode (US-42). */
+export function fetchRatingHistories(
+    playerA: string,
+    playerB: string,
+): Promise<[RatingHistorySeries[], RatingHistorySeries[]]> {
+    const history = (username: string) =>
+        lichessJson<RatingHistorySeries[]>(`/api/user/${encodeURIComponent(username)}/rating-history`);
+    return Promise.all([history(playerA), history(playerB)]);
 }

@@ -141,3 +141,47 @@ describe("Ratings side by side (US-41)", () => {
         expect(await screen.findByText("Neither player has a rating yet.")).toBeTruthy();
     });
 });
+
+describe("Rating histories on one graph (US-42)", () => {
+    function mockWithHistories() {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+            "/api/user/magnus/rating-history": [
+                { name: "bullet", points: [[2024, 0, 1, 3100]] },
+                { name: "blitz", points: [[2024, 0, 1, 2900], [2024, 5, 1, 2950]] },
+            ],
+            "/api/user/hikaru/rating-history": [
+                { name: "bullet", points: [[2024, 0, 2, 3200]] },
+                { name: "blitz", points: [[2024, 2, 1, 2850]] },
+            ],
+        });
+    }
+
+    it("shows Blitz by default with a text summary", async () => {
+        mockWithHistories();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        expect(await screen.findByText("Latest Blitz ratings: Magnus 2950, Hikaru 2850.")).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Blitz", pressed: true })).toBeTruthy();
+    });
+
+    it("switches to another mode", async () => {
+        mockWithHistories();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Bullet" }));
+        expect(screen.getByText("Latest Bullet ratings: Magnus 3100, Hikaru 3200.")).toBeTruthy();
+    });
+
+    it("explains when the players have no modes in common", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+            "/api/user/magnus/rating-history": [{ name: "blitz", points: [[2024, 0, 1, 2900]] }],
+            "/api/user/hikaru/rating-history": [],
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+        expect(await screen.findByText(/don't have rating history in any of the same game modes/)).toBeTruthy();
+    });
+});

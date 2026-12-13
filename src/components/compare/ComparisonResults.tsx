@@ -8,6 +8,7 @@ import { Alert, Box, CircularProgress, Link as MuiLink, Stack, Typography } from
 import { Link } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync";
 import { RatingComparisonTable } from "./RatingComparisonTable";
+import { RatingHistorySection } from "./RatingHistorySection";
 import { fetchComparisonProfiles } from "../../services/comparisonService";
 import type { LichessUserResponse } from "../../types/player";
 
@@ -39,6 +40,7 @@ export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) 
                 <PlayerName user={a} /> vs <PlayerName user={b} />
             </Typography>
             <RatingComparisonTable a={a} b={b} />
+            <RatingHistorySection a={a} b={b} />
         </Stack>
     );
 }

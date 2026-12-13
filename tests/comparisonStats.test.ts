@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildRatingRows, formatDiff, formatMode, formatRating } from "../src/utils/comparisonStats";
+import {
+    buildRatingRows,
+    formatDiff,
+    formatMode,
+    formatRating,
+    latestRatings,
+    mergeRatingHistories,
+    sharedSeriesNames,
+} from "../src/utils/comparisonStats";
 import type { PerfStat } from "../src/types/player";
 import { makeUser } from "./lichessMock";
 
@@ -62,5 +70,47 @@ describe("rating formatters", () => {
         expect(formatDiff(-12)).toBe("-12");
         expect(formatDiff(0)).toBe("0");
         expect(formatDiff(null)).toBe("—");
+    });
+});
+
+describe("sharedSeriesNames (US-42)", () => {
+    it("lists only modes both players have points in", () => {
+        const a = [
+            { name: "bullet", points: [[2024, 0, 1, 1500]] as [number, number, number, number][] },
+            { name: "blitz", points: [[2024, 0, 1, 1500]] as [number, number, number, number][] },
+        ];
+        const b = [
+            { name: "blitz", points: [[2024, 0, 1, 1600]] as [number, number, number, number][] },
+            { name: "bullet", points: [] },
+        ];
+        expect(sharedSeriesNames(a, b)).toEqual(["blitz"]);
+    });
+});
+
+describe("mergeRatingHistories (US-42)", () => {
+    const a = [{ name: "blitz", points: [[2024, 0, 15, 1500], [2024, 1, 1, 1520]] as [number, number, number, number][] }];
+    const b = [{ name: "blitz", points: [[2024, 0, 20, 1600], [2024, 1, 1, 1610]] as [number, number, number, number][] }];
+
+    it("treats Lichess months as 0-based (0 = January)", () => {
+        const [first] = mergeRatingHistories(a, b, "blitz");
+        expect(first.date.toISOString()).toBe("2024-01-15T00:00:00.000Z");
+    });
+
+    it("matches points by date and sorts them", () => {
+        expect(mergeRatingHistories(a, b, "blitz").map((p) => [p.date.toISOString().slice(0, 10), p.a, p.b])).toEqual([
+            ["2024-01-15", 1500, null],
+            ["2024-01-20", null, 1600],
+            ["2024-02-01", 1520, 1610], // Same day for both: one point.
+        ]);
+    });
+
+    it("returns nothing for a mode neither player has", () => {
+        expect(mergeRatingHistories(a, b, "bullet")).toEqual([]);
+    });
+
+    it("finds each player's latest rating", () => {
+        const points = mergeRatingHistories(a, [{ name: "blitz", points: [[2023, 5, 1, 1400]] }], "blitz");
+        expect(latestRatings(points)).toEqual({ a: 1520, b: 1400 });
+        expect(latestRatings([])).toEqual({ a: null, b: null });
     });
 });
