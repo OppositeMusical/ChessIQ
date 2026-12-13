@@ -318,3 +318,56 @@ describe("Saving comparisons (US-45)", () => {
         expect(screen.queryByRole("heading", { name: "Saved comparisons" })).toBeNull();
     });
 });
+
+describe("Shareable comparison reports (US-46)", () => {
+    function mockProfiles() {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+        });
+    }
+
+    // jsdom has no clipboard, so tests add a fake one.
+    function mockClipboard(writeText: (text: string) => Promise<void>) {
+        Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    }
+
+    afterEach(() => {
+        Reflect.deleteProperty(navigator, "clipboard");
+        vi.restoreAllMocks();
+    });
+
+    it("copies a link to this comparison", async () => {
+        const writeText = vi.fn(async () => {});
+        mockClipboard(writeText);
+        mockProfiles();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
+
+        expect(await screen.findByText("Link copied to clipboard.")).toBeTruthy();
+        expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/compare?p1=magnus&p2=hikaru`);
+    });
+
+    it("shows the link to copy by hand if the clipboard is blocked", async () => {
+        mockClipboard(async () => {
+            throw new Error("Blocked");
+        });
+        mockProfiles();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Copy link" }));
+
+        const field = (await screen.findByLabelText("Comparison link")) as HTMLInputElement;
+        expect(field.value).toBe(`${window.location.origin}/compare?p1=magnus&p2=hikaru`);
+    });
+
+    it("opens the print dialog", async () => {
+        const print = vi.spyOn(window, "print").mockImplementation(() => {});
+        mockProfiles();
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Print" }));
+        expect(print).toHaveBeenCalled();
+    });
+});

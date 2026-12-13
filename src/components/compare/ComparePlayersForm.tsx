@@ -4,7 +4,6 @@
  * It only validates. When both names are valid it calls onCompare, and the Compare
  * page puts the names in the URL, which starts loading the comparison.
  */
-
 import { useRef, useState, type SubmitEvent } from "react";
 import { Box, Button, IconButton, Stack, Tooltip } from "@mui/material";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
@@ -17,7 +16,7 @@ interface ComparePlayersFormProps {
     onCompare: (playerA: string, playerB: string) => void;
 }
 
-export function ComparePlayersForm({ initialA, initialB, onCompare}: ComparePlayersFormProps) {
+export function ComparePlayersForm({ initialA, initialB, onCompare }: ComparePlayersFormProps) {
     const [playerA, setPlayerA] = useState(initialA);
     const [playerB, setPlayerB] = useState(initialB);
     const [errors, setErrors] = useState<ComparisonErrors>({});
@@ -39,16 +38,17 @@ export function ComparePlayersForm({ initialA, initialB, onCompare}: ComparePlay
 
         const found = validateComparison(playerA, playerB);
         setErrors(found);
-        if (found.playerA) {playerARef.current?.focus(); return;}
-        if (found.playerB) {playerBRef.current?.focus(); return;}
+        if (found.playerA) { playerARef.current?.focus(); return; }
+        if (found.playerB) { playerBRef.current?.focus(); return; }
+
         onCompare(playerA.trim(), playerB.trim());
     }
 
     return (
-        <Box component="form" noValidate onSubmit={handleSubmit} sx={{mb:3}}>
+        // displayPrint: "none" leaves the form out of printed reports (US-46).
+        <Box component="form" noValidate onSubmit={handleSubmit} sx={{ mb: 3, displayPrint: "none" }}>
             {/* Side by side on wider screens, stacked on phones. */}
-            <Stack direction={{xs: "column", sm: "row"}}
-            spacing={{xs: 0, sm: 2}} sx={{alignItems: {sm: "flex-start"} }}>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 0, sm: 2 }} sx={{ alignItems: { sm: "flex-start" } }}>
                 <FormTextField
                     id="compare-player-a"
                     label="First player"
@@ -63,7 +63,7 @@ export function ComparePlayersForm({ initialA, initialB, onCompare}: ComparePlay
                         type="button"
                         aria-label="Swap players"
                         onClick={() => update(playerB, playerA)}
-                        sx={{alignSelf: "center", mt: {sm: 2} }}
+                        sx={{ alignSelf: "center", mt: { sm: 2 } }}
                     >
                         <SwapHorizIcon />
                     </IconButton>
@@ -76,9 +76,9 @@ export function ComparePlayersForm({ initialA, initialB, onCompare}: ComparePlay
                     value={playerB}
                     onChange={(e) => update(playerA, e.target.value)}
                     error={errors.playerB}
-                />   
+                />
             </Stack>
-            <Button type="submit" variant="contained" sx= {{mt:1}}>
+            <Button type="submit" variant="contained" sx={{ mt: 1 }}>
                 Compare
             </Button>
         </Box>

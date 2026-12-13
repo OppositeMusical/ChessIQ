@@ -4,6 +4,7 @@
  * The Compare page gives this component a `key` made from the two usernames, so
  * React starts it fresh (with fresh state) whenever the players change.
  */
+import { useState } from "react";
 import { Alert, Box, CircularProgress, Link as MuiLink, Stack, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync";
@@ -12,6 +13,7 @@ import { RatingHistorySection } from "./RatingHistorySection";
 import { HeadToHeadSection } from "./HeadToHeadSection";
 import { GameStatsSection } from "./GameStatsSection";
 import { SaveComparisonButton } from "./SaveComparisonButton";
+import { ShareComparisonActions } from "./ShareComparisonActions";
 import { fetchComparisonProfiles } from "../../services/comparisonService";
 import type { LichessUserResponse } from "../../types/player";
 
@@ -22,6 +24,9 @@ interface ComparisonResultsProps {
 
 export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) {
     const profiles = useAsync(`${playerA}|${playerB}`, () => fetchComparisonProfiles(playerA, playerB));
+    // Today's date for printed reports (US-46). Worked out once, in useState, because
+    // React expects rendering to give the same result every time it runs.
+    const [generatedOn] = useState(() => new Date().toLocaleDateString());
 
     if (profiles.status === "loading" || profiles.status === "idle") {
         return (
@@ -39,6 +44,11 @@ export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) 
     const [a, b] = profiles.data;
     return (
         <Stack spacing={4}>
+            {/* Only appears on paper: says what the printout is and when it was made. */}
+            <Typography color="text.secondary" sx={{ display: "none", displayPrint: "block" }}>
+                ChessIQ player comparison, generated {generatedOn}
+            </Typography>
+
             {/* Heading on the left, actions on the right (stacked on phones). */}
             <Stack
                 direction={{ xs: "column", sm: "row" }}
@@ -48,8 +58,11 @@ export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) 
                 <Typography variant="h5" component="h2">
                     <PlayerName user={a} /> vs <PlayerName user={b} />
                 </Typography>
-                <Stack direction="row" spacing={1}>
+                {/* useFlexGap + flexWrap lets the buttons wrap onto a second line on phones.
+                    displayPrint: "none" hides them when printing. */}
+                <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", displayPrint: "none" }}>
                     <SaveComparisonButton playerA={a.username} playerB={b.username} />
+                    <ShareComparisonActions />
                 </Stack>
             </Stack>
             <RatingComparisonTable a={a} b={b} />
