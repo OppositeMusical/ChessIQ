@@ -208,3 +208,48 @@ describe("Head-to-head results (US-43)", () => {
         expect(await screen.findByText("Magnus and Hikaru haven't played each other on Lichess.")).toBeTruthy();
     });
 });
+
+describe("Win rates and opening preferences (US-44)", () => {
+    // Two NDJSON games for `id`: a win with the Sicilian and a draw with the French.
+    function gamesFor(id: string) {
+        const me = { user: { id, name: id } };
+        const other = { user: { id: "someone", name: "someone" } };
+        return [
+            { id: "g1", rated: true, speed: "blitz", perf: "blitz", status: "mate", winner: "white",
+              players: { white: me, black: other }, opening: { eco: "B90", name: "Sicilian Defense: Najdorf Variation", ply: 11 } },
+            { id: "g2", rated: true, speed: "blitz", perf: "blitz", status: "draw",
+              players: { white: other, black: me }, opening: { eco: "C00", name: "French Defense", ply: 2 } },
+        ].map((g) => JSON.stringify(g)).join("\n");
+    }
+
+    it("only downloads games after the button is clicked", async () => {
+        const fetchMock = mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+            "/api/games/user/magnus": gamesFor("magnus"),
+            "/api/games/user/hikaru": gamesFor("hikaru"),
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        const button = await screen.findByRole("button", { name: "Load recent games" });
+        const gameRequests = () => fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/games/"));
+        expect(gameRequests()).toHaveLength(0);
+
+        fireEvent.click(button);
+        expect(await screen.findAllByText("Based on the last 2 finished games")).toHaveLength(2);
+        expect(gameRequests()).toHaveLength(2);
+        expect(screen.getAllByText("Won 1 · Drew 1 · Lost 0")).toHaveLength(2);
+        expect(screen.getAllByText("Sicilian Defense: 1 (50%)")).toHaveLength(2);
+    });
+
+    it("shows an error if the games can't be loaded", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Load recent games" }));
+        expect(await screen.findByText("Couldn't load magnus's games (HTTP 404).")).toBeTruthy();
+    });
+});

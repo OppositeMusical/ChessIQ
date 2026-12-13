@@ -6,7 +6,15 @@
  */
 import { CORE_GAMES } from "../constants/playerModes";
 import type { LichessUserResponse, PerfStat } from "../types/player";
-import type { Crosstable, HeadToHead, HistoryPoint, RatingHistorySeries, RatingRow } from "../types/comparison";
+import type {
+    Crosstable,
+    GameStats,
+    HeadToHead,
+    HistoryPoint,
+    LichessGame,
+    RatingHistorySeries,
+    RatingRow,
+} from "../types/comparison";
 
 /** The perf if the player has played at least one game in it, otherwise undefined. */
 function played(perf?: PerfStat): PerfStat | undefined {
@@ -112,4 +120,60 @@ export function formatScore(score: number): string {
     const hasHalf = score - whole >= 0.5;
     if (!hasHalf) return `${whole}`;
     return whole === 0 ? "½" : `${whole}½`;
+}
+
+// Statuses of games that never properly finished. They don't count as a win, draw
+// or loss, so they're left out of win rates.
+const UNFINISHED_STATUSES = new Set(["created", "started", "aborted", "noStart", "unknownFinish"]);
+
+/**
+ * A player's results and most-played openings in a list of their games (US-44).
+ * Everything is counted from `userId`'s side of the board.
+ */
+export function summarizeGames(games: LichessGame[], userId: string): GameStats {
+    const id = userId.toLowerCase();
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+    const openingCounts = new Map<string, number>();
+
+    for (const game of games) {
+        if (UNFINISHED_STATUSES.has(game.status)) continue;
+
+        // Which colour was this player? Skip games they weren't in (shouldn't happen).
+        const color = game.players.white.user?.id === id ? "white" : game.players.black.user?.id === id ? "black" : null;
+        if (!color) continue;
+
+        if (!game.winner) draws++;
+        else if (game.winner === color) wins++;
+        else losses++;
+
+        if (game.opening) {
+            // Group variations into their family:
+            // "Sicilian Defense: Najdorf Variation" → "Sicilian Defense".
+            const family = game.opening.name.split(":")[0].trim();
+            openingCounts.set(family, (openingCounts.get(family) ?? 0) + 1);
+        }
+    }
+
+    const sampleSize = wins + draws + losses;
+    const topOpenings = [...openingCounts.entries()]
+        // Most-played first; ties in alphabetical order so the result is stable.
+        .sort(([nameA, countA], [nameB, countB]) => countB - countA || nameA.localeCompare(nameB))
+        .slice(0, 5)
+        .map(([name, count]) => ({ name, games: count, share: count / sampleSize }));
+
+    return {
+        sampleSize,
+        wins,
+        draws,
+        losses,
+        winRate: sampleSize === 0 ? null : wins / sampleSize,
+        topOpenings,
+    };
+}
+
+/** 0.5234 → "52%". */
+export function formatPercent(fraction: number): string {
+    return `${Math.round(fraction * 100)}%`;
 }

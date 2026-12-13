@@ -4,10 +4,11 @@
  * Every request goes through apiClient, so they run one at a time and respect
  * Lichess's rate limits.
  */
-import { NotFoundError, lichessJson } from "./apiClient";
+import { NotFoundError, lichessFetch, lichessJson } from "./apiClient";
+import { parseNdjson } from "../utils/ndjson";
 import { validateUsername } from "./playerService";
 import type { LichessUserResponse } from "../types/player";
-import type { Crosstable, RatingHistorySeries } from "../types/comparison";
+import type { Crosstable, LichessGame, RatingHistorySeries } from "../types/comparison";
 
 /** Validation messages for the two-player form. {} = both names are fine. */
 export interface ComparisonErrors {
@@ -65,4 +66,30 @@ export function fetchCrosstable(playerA: string, playerB: string): Promise<Cross
     return lichessJson<Crosstable>(
         `/api/crosstable/${encodeURIComponent(playerA)}/${encodeURIComponent(playerB)}`,
     );
+}
+
+/** How many recent games to download per player. More = slower and closer to rate limits. */
+export const RECENT_GAMES_LIMIT = 50;
+
+/**
+ * One player's most recent games, with opening names (US-44).
+ * Lichess sends these as NDJSON (one game per line), not as a JSON array.
+ */
+export async function fetchRecentGames(username: string, max = RECENT_GAMES_LIMIT): Promise<LichessGame[]> {
+    const response = await lichessFetch(
+        `/api/games/user/${encodeURIComponent(username)}?max=${max}&opening=true&moves=false`,
+        "application/x-ndjson",
+    );
+    if (!response.ok) {
+        throw new Error(`Couldn't load ${username}'s games (HTTP ${response.status}).`);
+    }
+    return parseNdjson<LichessGame>(await response.text());
+}
+
+/** Both players' recent games. */
+export function fetchRecentGamesForBoth(
+    playerA: string,
+    playerB: string,
+): Promise<[LichessGame[], LichessGame[]]> {
+    return Promise.all([fetchRecentGames(playerA), fetchRecentGames(playerB)]);
 }

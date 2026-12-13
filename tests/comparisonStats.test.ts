@@ -4,13 +4,16 @@ import {
     formatDiff,
     formatScore,
     formatMode,
+    formatPercent,
     formatRating,
     latestRatings,
     mergeRatingHistories,
     sharedSeriesNames,
+    summarizeGames,
     toHeadToHead,
 } from "../src/utils/comparisonStats";
 import type { PerfStat } from "../src/types/player";
+import type { LichessGame } from "../src/types/comparison";
 import { makeUser } from "./lichessMock";
 
 const perf = (rating: number, games = 10, prov = false): PerfStat => ({ rating, games, rd: 50, prog: 0, prov });
@@ -134,5 +137,64 @@ describe("head-to-head (US-43)", () => {
         [12.5, "12½"],
     ])("formatScore(%j) is %j", (score, text) => {
         expect(formatScore(score)).toBe(text);
+    });
+});
+
+describe("summarizeGames (US-44)", () => {
+    // Builds a game between "me" and "them". `opening` is the full Lichess opening name.
+    function game(color: "white" | "black", winner: "white" | "black" | undefined, status = "mate", opening?: string): LichessGame {
+        const me = { user: { id: "me", name: "Me" } };
+        const them = { user: { id: "them", name: "Them" } };
+        return {
+            id: Math.random().toString(),
+            rated: true,
+            speed: "blitz",
+            perf: "blitz",
+            status,
+            winner,
+            players: color === "white" ? { white: me, black: them } : { white: them, black: me },
+            opening: opening ? { eco: "B90", name: opening, ply: 10 } : undefined,
+        };
+    }
+
+    it("counts results from the player's side as white and black", () => {
+        const stats = summarizeGames(
+            [game("white", "white"), game("black", "black"), game("white", "black"), game("black", undefined, "draw")],
+            "Me",
+        );
+        expect(stats).toMatchObject({ sampleSize: 4, wins: 2, losses: 1, draws: 1, winRate: 0.5 });
+    });
+
+    it("leaves unfinished games out of the win rate", () => {
+        const stats = summarizeGames([game("white", "white"), game("white", undefined, "aborted"), game("white", undefined, "started")], "me");
+        expect(stats).toMatchObject({ sampleSize: 1, wins: 1, draws: 0, winRate: 1 });
+    });
+
+    it("has no win rate when there are no finished games", () => {
+        expect(summarizeGames([], "me")).toEqual({ sampleSize: 0, wins: 0, draws: 0, losses: 0, winRate: null, topOpenings: [] });
+    });
+
+    it("groups openings by family and ranks the top 5", () => {
+        const games = [
+            game("white", "white", "mate", "Sicilian Defense: Najdorf Variation"),
+            game("white", "white", "mate", "Sicilian Defense: Dragon Variation"),
+            game("white", "white", "mate", "French Defense"),
+            game("white", "white", "mate"), // No opening data: not counted as an opening.
+        ];
+        expect(summarizeGames(games, "me").topOpenings).toEqual([
+            { name: "Sicilian Defense", games: 2, share: 0.5 },
+            { name: "French Defense", games: 1, share: 0.25 },
+        ]);
+    });
+
+    it("keeps only 5 openings", () => {
+        const names = ["A", "B", "C", "D", "E", "F"];
+        const stats = summarizeGames(names.map((name) => game("white", "white", "mate", name)), "me");
+        expect(stats.topOpenings.map((o) => o.name)).toEqual(["A", "B", "C", "D", "E"]);
+    });
+
+    it("formats percentages", () => {
+        expect(formatPercent(0.5234)).toBe("52%");
+        expect(formatPercent(1)).toBe("100%");
     });
 });
