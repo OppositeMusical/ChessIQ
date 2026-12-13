@@ -8,6 +8,7 @@ import { fetchRatingHistories } from "../../services/comparisonService";
 import { formatMode, latestRatings, mergeRatingHistories, sharedSeriesNames } from "../../utils/comparisonStats";
 import { RatingHistoryChart } from "../charts/RatingHistoryChart";
 import type { LichessUserResponse } from "../../types/player";
+import type { RatingHistorySeries } from "../../types/comparison";
 
 interface RatingHistorySectionProps {
     a: LichessUserResponse;
@@ -28,7 +29,20 @@ export function RatingHistorySection({ a, b }: RatingHistorySectionProps) {
         const [historyA, historyB] = histories.data;
         const names = sharedSeriesNames(historyA, historyB);
 
-        if (names.length === 0) {
+        // Lichess sometimes sends no history at all for an account, even one with
+        // many rated games. Name the player instead of blaming the modes.
+        const missing = [
+            ...(hasHistory(historyA) ? [] : [a.username]),
+            ...(hasHistory(historyB) ? [] : [b.username]),
+        ];
+
+        if (missing.length > 0) {
+            content = (
+                <Typography color="text.secondary">
+                    Lichess has no rating history for {missing.join(" or ")}, so there's nothing to chart.
+                </Typography>
+            );
+        } else if (names.length === 0) {
             content = (
                 <Typography color="text.secondary">
                     These players don't have rating history in any of the same game modes.
@@ -78,4 +92,9 @@ export function RatingHistorySection({ a, b }: RatingHistorySectionProps) {
             {content}
         </Box>
     );
+}
+
+/** True if the player has at least one rating point in any mode. */
+function hasHistory(series: RatingHistorySeries[]): boolean {
+    return series.some((s) => s.points.length > 0);
 }

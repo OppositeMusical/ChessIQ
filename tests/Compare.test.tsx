@@ -182,10 +182,34 @@ describe("Rating histories on one graph (US-42)", () => {
             "/api/user/magnus": makeUser("Magnus"),
             "/api/user/hikaru": makeUser("Hikaru"),
             "/api/user/magnus/rating-history": [{ name: "blitz", points: [[2024, 0, 1, 2900]] }],
-            "/api/user/hikaru/rating-history": [],
+            "/api/user/hikaru/rating-history": [{ name: "bullet", points: [[2024, 0, 1, 3200]] }],
         });
         renderCompare("/compare?p1=magnus&p2=hikaru");
         expect(await screen.findByText(/don't have rating history in any of the same game modes/)).toBeTruthy();
+    });
+
+    it("names the player when Lichess sends no history for them", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+            "/api/user/magnus/rating-history": [{ name: "blitz", points: [[2024, 0, 1, 2900]] }],
+            "/api/user/hikaru/rating-history": [],
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+        expect(await screen.findByText("Lichess has no rating history for Hikaru, so there's nothing to chart.")).toBeTruthy();
+    });
+
+    it("names both players when neither has history", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+            "/api/user/magnus/rating-history": [{ name: "blitz", points: [] }],
+            "/api/user/hikaru/rating-history": [],
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+        expect(
+            await screen.findByText("Lichess has no rating history for Magnus or Hikaru, so there's nothing to chart."),
+        ).toBeTruthy();
     });
 });
 
