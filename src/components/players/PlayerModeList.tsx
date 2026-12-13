@@ -22,10 +22,7 @@ function PlayerModeList({ user }: PlayerModeListProps) {
               <Typography variant="body2" color="text.secondary">
                 Games: {games}
                 {games > 0 ? ` | Rating: ${perf?.rating}` : null}
-              </Typography>
-              {perf && !perf.prov && (
-                <Typography variant="body2">
-                  Rank: {perf.rank}
+                {perf && (
                   <Typography
                     component="span"
                     variant="inherit"
@@ -35,7 +32,10 @@ function PlayerModeList({ user }: PlayerModeListProps) {
                   >
                     {perf.prog > 0 ? ` +${perf.prog}` : ` ${perf.prog}`}
                   </Typography>
-                </Typography>
+                )}
+              </Typography>
+              {perf && !perf.prov && (
+                <Typography variant="body2">Rank: {perf.rank}</Typography>
               )}
             </CardContent>
           </Card>
