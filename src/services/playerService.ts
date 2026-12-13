@@ -3,6 +3,7 @@ import type {
   LichessUserStatusResponse,
   PlayerProfileData,
   PlayerStatus,
+  RatingHistoryRaw,
 } from "../types/player";
 
 const LICHESS_BASE_URL = "https://lichess.org";
@@ -65,4 +66,28 @@ export async function fetchFullPlayerData(
   const user = await fetchPlayerProfile(username);
   const status = await fetchPlayerStatus(username);
   return { user, status };
+}
+
+// Rating history
+
+export async function fetchRatingHistory(
+  username: string,
+): Promise<RatingHistoryRaw[]> {
+  const trimmedUser = encodeURIComponent(username.trim());
+  const url = `${LICHESS_BASE_URL}/api/user/${trimmedUser}/rating-history`;
+  const response = await fetch(url, {
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch rating history: ${response.status}`);
+  }
+  const data: RatingHistoryRaw[] = await response.json();
+
+  console.log("Rating history:", data);
+  console.log(response);
+
+  return data;
 }

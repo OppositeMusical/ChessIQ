@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import type { PlayerProfileData } from "../types/player";
-import { fetchFullPlayerData } from "../services/playerService";
+import { type RatingHistory, type PlayerProfileData } from "../types/player";
+import {
+  fetchFullPlayerData,
+  fetchRatingHistory,
+} from "../services/playerService";
 import PlayerModeList from "../components/players/PlayerModeList";
 import { PlayerProfileCard } from "../components/players/PlayerProfileCard";
-import { Box, Grid } from "@mui/material";
+import { Alert, Box, Grid, Stack, Typography } from "@mui/material";
 import { Players } from "./Players";
+import { normalizeRatingHistory } from "../utils/ratingUtils";
+import { RatingHistoryPanel } from "../components/charts/RatingHistoryPanel";
 
 export function PlayerProfile() {
   const { username } = useParams();
@@ -13,14 +18,24 @@ export function PlayerProfile() {
   const [data, setData] = useState<PlayerProfileData | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Rating History
+  const [ratingHistory, setRatingHistory] = useState<RatingHistory[]>([]);
+  const [ratingLoading, setRatingLoading] = useState(true);
+  const [ratingError, setRatingError] = useState<string | null>(null);
+
   useEffect(() => {
     setLoading(true);
     setError(null);
+
+    setRatingLoading(true);
+    setRatingError(null);
+    setRatingHistory([]);
 
     if (!username) {
       setError("Username is missing.");
       setData(null);
       setLoading(false);
+      setRatingLoading(false);
       return;
     }
 
@@ -35,6 +50,17 @@ export function PlayerProfile() {
         );
         setData(null);
         setLoading(false);
+        setRatingLoading(false);
+      });
+
+    fetchRatingHistory(username)
+      .then((rawHistory) => {
+        setRatingHistory(normalizeRatingHistory(rawHistory));
+        setRatingLoading(false);
+      })
+      .catch((err: Error) => {
+        (setRatingError(err.message || "Failed to load rating history."),
+          setRatingLoading(false));
       });
   }, [username]);
 
@@ -54,13 +80,25 @@ export function PlayerProfile() {
   }
 
   const { user, status } = data;
-  console.log(user);
+
   return (
     <Box sx={{ flexGrow: 1 }}>
       <Grid container spacing={2} sx={{ justifyContent: "center" }}>
-        <Grid sx={{ width: "800px" }}>
+        <Stack spacing={1.5} sx={{ width: "800px" }}>
           <PlayerProfileCard user={user} status={status} />
-        </Grid>
+          <Grid sx={{ width: "100%", maxWidth: "1000px" }}>
+            {ratingLoading ? (
+              <Typography>Loading rating history...</Typography>
+            ) : ratingError ? (
+              <Alert severity="error">{ratingError}</Alert>
+            ) : (
+              <RatingHistoryPanel
+                key={username}
+                ratingHistory={ratingHistory}
+              />
+            )}
+          </Grid>
+        </Stack>
         <Grid>
           <PlayerModeList user={user} />
         </Grid>
