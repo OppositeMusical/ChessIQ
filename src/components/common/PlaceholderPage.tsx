@@ -5,15 +5,20 @@
  * works end to end. Each developer replaces it with their own page component
  * when they build that feature.
  */
-export function PlaceholderPage({ title}: {title: string}) {
+import { Box, Typography } from "@mui/material";
+
+export function PlaceholderPage({ title }: { title: string }) {
     return (
-        // py-5 = vertical padding; text-center centers the text.
-        // <section>, not <main>: AppLayout already wraps every page in <main>.
-        <section className="py-5 text-center">
-            {/* display-5 = Bootstrap's large heading style. */}
-            <h1 className="display-5">{title}</h1>
-            {/* lead = slightly larger intro text; text-body-secondary = muted gray. */}
-            <p className="lead text-body-secondary">Coming soon.</p>
-        </section>
-    )
+        // A <section>, not <main>: AppLayout already wraps every page in <main>.
+        // py: 5 = vertical padding of 5 theme spacing units (5 × 8px).
+        <Box component="section" sx={{ py: 5, textAlign: "center" }}>
+            {/* variant sets the look (a large heading); component keeps it a real <h1>. */}
+            <Typography variant="h3" component="h1" gutterBottom>
+                {title}
+            </Typography>
+            <Typography variant="h6" component="p" color="text.secondary">
+                Coming soon.
+            </Typography>
+        </Box>
+    );
 }

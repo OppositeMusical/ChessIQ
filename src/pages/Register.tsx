@@ -5,11 +5,12 @@
  * Login page's validation (validCredentials) and adds a "Confirm password" check.
  */
 import { useRef, useState, type SubmitEvent } from "react";
-import { Alert, Button, Card, Form, Spinner } from "react-bootstrap";
+import { Alert, Box, Button, Card, CardContent, Link as MuiLink, Typography } from "@mui/material";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { MIN_PASSWORD_LENGTH, validCredentials } from "../services/authService";
 import type { CredentialErrors } from "../types/auth";
+import { FormTextField } from "../components/common/FormTextField";
 
 // The form's three fields, kept together in one state object.
 interface RegisterValues {
@@ -94,91 +95,66 @@ export function Register() {
     }
 
     return (
-        <Card className="mx-auto" style={{ maxWidth: 420}}>
-            <Card.Body>
-                <h1 className="h3 mb-3">Create an account</h1>
-                {formError && <Alert variant="danger">{formError}</Alert>}
-                <Form noValidate onSubmit={handleSubmit}>
-                    <Form.Group className="mb-3" controlId="register-username">
-                        <Form.Label>Username</Form.Label>
-                        <Form.Control
-                            ref={usernameRef}
-                            type="text"
-                            autoComplete="username"
-                            value={values.username}
-                            onChange={(e) => handleChange('username', e.target.value)}
-                            isInvalid={!!errors.username}
-                            aria-invalid={!!errors.username}
-                            aria-describedby={
-                                errors.username ? 'register-username-error register-username-hint' : 'register-username-hint'
-                            }
-                        />
-                        <Form.Control.Feedback type="invalid" id="register-username-error">
-                            {errors.username}
-                        </Form.Control.Feedback>
-                        {/* Show the rules up front, so users don't have to guess. */}
-                        <Form.Text id="register-username-hint">
-                            3-20 characters in length. It can be letters, numbers, underscores or hyphens
-                        </Form.Text>
-                    </Form.Group>
+        <Card variant="outlined" sx={{ maxWidth: 420, mx: "auto" }}>
+            <CardContent>
+                <Typography variant="h5" component="h1" gutterBottom>Create an account</Typography>
+                {formError && <Alert severity="error" sx={{ mb: 1 }}>{formError}</Alert>}
+                <Box component="form" noValidate onSubmit={handleSubmit}>
+                    {/* The hints show the rules up front, so users don't have to guess. */}
+                    <FormTextField
+                        id="register-username"
+                        label="Username"
+                        inputRef={usernameRef}
+                        type="text"
+                        autoComplete="username"
+                        value={values.username}
+                        onChange={(e) => handleChange('username', e.target.value)}
+                        error={errors.username}
+                        hint="3-20 characters in length. It can be letters, numbers, underscores or hyphens"
+                    />
 
-                    <Form.Group className="mb-3" controlId="register-password">
-                        <Form.Label>Password</Form.Label>
-                        <Form.Control
-                            ref={passwordRef}
-                            type="password"
-                            // "new-password" tells password managers to suggest a new password.
-                            autoComplete="new-password"
-                            value={values.password}
-                            onChange={(e) => handleChange('password', e.target.value)}
-                            isInvalid={!!errors.password}
-                            aria-invalid={!!errors.password}
-                            aria-describedby={
-                                errors.password ? 'register-password-error register-password-hint' : 'register-password-hint'
-                            }
-                        />
-                        <Form.Control.Feedback type="invalid" id="register-password-error">
-                            {errors.password}
-                        </Form.Control.Feedback>
-                        <Form.Text id="register-password-hint">
-                            At least {MIN_PASSWORD_LENGTH} characters. Demo app: don't use a real password.
-                        </Form.Text>
-                    </Form.Group>
+                    <FormTextField
+                        id="register-password"
+                        label="Password"
+                        inputRef={passwordRef}
+                        type="password"
+                        // "new-password" tells password managers to suggest a new password.
+                        autoComplete="new-password"
+                        value={values.password}
+                        onChange={(e) => handleChange('password', e.target.value)}
+                        error={errors.password}
+                        hint={`At least ${MIN_PASSWORD_LENGTH} characters. Demo app: don't use a real password.`}
+                    />
 
-                    <Form.Group className="mb-3" controlId="register-confirm-password">
-                        <Form.Label>Confirm password</Form.Label>
-                        <Form.Control
-                            ref={confirmRef}
-                            type="password"
-                            autoComplete="new-password"
-                            value={values.confirmPassword}
-                            onChange={(e) => handleChange('confirmPassword', e.target.value)}
-                            isInvalid={!!errors.confirmPassword}
-                            aria-invalid={!!errors.confirmPassword}
-                            aria-describedby={errors.confirmPassword ? 'register-confirm-password-error' : undefined}
-                        />
-                        <Form.Control.Feedback type="invalid" id="register-confirm-password-error">
-                            {errors.confirmPassword}
-                        </Form.Control.Feedback>
-                    </Form.Group>
+                    <FormTextField
+                        id="register-confirm-password"
+                        label="Confirm password"
+                        inputRef={confirmRef}
+                        type="password"
+                        autoComplete="new-password"
+                        value={values.confirmPassword}
+                        onChange={(e) => handleChange('confirmPassword', e.target.value)}
+                        error={errors.confirmPassword}
+                    />
 
-                    <Button type="submit" className="w-100" disabled={submitting}>
-                        {submitting ? (
-                            <>
-                                <Spinner size="sm" aria-hidden="true" className="me-2" />
-                                Creating account...
-                            </>
-                        ) : (
-                            'Create account'
-                        )}
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        fullWidth
+                        sx={{ mt: 2 }}
+                        loading={submitting}
+                        loadingPosition="start"
+                    >
+                        {submitting ? 'Creating account...' : 'Create account'}
                     </Button>
-                </Form>
+                </Box>
                 {/* Pass location.state along, so if a protected page sent the user here,
                     switching to Log in still returns them to that page afterwards. */}
-                <p className="mt-3 mb-0 text-center">
-                    Already have an account? <Link to="/login" state={location.state}>Log in</Link>
-                </p>
-            </Card.Body>
+                <Typography sx={{ mt: 2, textAlign: "center" }}>
+                    Already have an account?{' '}
+                    <MuiLink component={Link} to="/login" state={location.state}>Log in</MuiLink>
+                </Typography>
+            </CardContent>
         </Card>
     )
 }
