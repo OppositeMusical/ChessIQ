@@ -108,7 +108,7 @@ Advanced analytics are descriptive, not guarantees of future performance. Engine
 | Technology | Purpose |
 | --- | --- |
 | React | Component-based frontend and reusable UI |
-| React-Bootstrap + Bootstrap 5 | UI components, responsive grid and form styling (team decision) |
+| Material UI (MUI) | UI components, theming (`src/theme.ts`), responsive layout and form styling (team decision; replaced React-Bootstrap) |
 | TypeScript | Primary language for React components (.tsx), API services, data models, utilities and asynchronous application logic (.ts) |
 | Vite + Node.js + npm | Development tooling and package management |
 | HTML5 / CSS3 | Semantic, responsive layouts |
