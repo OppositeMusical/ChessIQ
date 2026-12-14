@@ -8,10 +8,11 @@
  */
 
 import { useRef, useState, type SubmitEvent} from "react";
-import{ Alert, Button, Card, Form, Spinner} from "react-bootstrap";
+import { Alert, Box, Button, Card, CardContent, Divider, Link as MuiLink, Typography } from "@mui/material";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { validCredentials } from "../services/authService";
+import { FormTextField } from "../components/common/FormTextField";
 import type { CredentialErrors } from "../types/auth";
 
 export function Login(){
@@ -19,7 +20,9 @@ export function Login(){
     const location = useLocation();
     // If ProtectedRoute sent the user here, it saved the page they wanted in
     // location.state.from. Otherwise, fall back to the dashboard.
-    const from = (location.state as {from?: {pathname: string} } | null)?.from?.pathname ?? '/dashboard';
+    // `search` keeps a query string such as ?p1=magnus&p2=hikaru (US-45).
+    const fromLocation = (location.state as { from?: { pathname: string; search?: string } } | null)?.from;
+    const from = fromLocation ? fromLocation.pathname + (fromLocation.search ?? '') : '/dashboard';
 
 
     // Controlled inputs: React state is the source of truth for what's typed.
@@ -110,90 +113,64 @@ export function Login(){
 
     return (
         // A centered card no wider than 420px. No <main> here: AppLayout provides it.
-        <Card className="mx-auto" style={{maxWidth: 420}}>
-            <Card.Body>
-                <h1 className="h3 mb-3">Log in</h1>
+        <Card variant="outlined" sx={{ maxWidth: 420, mx: "auto" }}>
+            <CardContent>
+                <Typography variant="h5" component="h1" gutterBottom>Log in</Typography>
                 {/* Alert has role="alert", so screen readers announce it as soon as it appears. */}
-                {formError && <Alert variant="danger">{formError}</Alert>}
+                {formError && <Alert severity="error" sx={{ mb: 1 }}>{formError}</Alert>}
 
                 {/* noValidate turns off the browser's own validation pop-ups, so ours are the only ones. */}
-                <Form noValidate onSubmit={handleSubmit}>
-                    {/* controlId sets the input's id AND the label's htmlFor, linking them. */}
-                    <Form.Group className="mb-3" controlId="login-username">
-                        <Form.Label>Username</Form.Label>
-                        <Form.Control
-                            ref={usernameRef}
-                            type="text"
-                            autoComplete="username"
-                            value={username}
-                            onChange={(e) => handleUsernameChange(e.target.value)}
-                            // isInvalid adds Bootstrap's red border and shows the Feedback below.
-                            isInvalid={!!errors.username}
-                            // Tell screen readers the field is invalid and which text explains why.
-                            aria-invalid={!!errors.username}
-                            aria-describedby={errors.username ? 'login-username-error' : undefined} 
-                        />
-                        <Form.Control.Feedback type="invalid" id="login-username-error">
-                            {errors.username}
-                        </Form.Control.Feedback>
-                    </Form.Group>
+                <Box component="form" noValidate onSubmit={handleSubmit}>
+                    {/* FormTextField links the label to the input, shows `error` under the field
+                        in red, and points aria-describedby at the error and hint. */}
+                    <FormTextField
+                        id="login-username"
+                        label="Username"
+                        inputRef={usernameRef}
+                        type="text"
+                        autoComplete="username"
+                        value={username}
+                        onChange={(e) => handleUsernameChange(e.target.value)}
+                        error={errors.username}
+                    />
 
-                    <Form.Group className="mb-3" controlId="login-password">
-                        <Form.Label>Password</Form.Label>
-                        <Form.Control
-                            ref={passwordRef}
-                            type="password"
-                            autoComplete="current-password"
-                            value={password}
-                            onChange={(e) => handlePasswordChange(e.target.value)}
-                            isInvalid={!!errors.password}
-                            aria-invalid={!!errors.password}
-                            aria-describedby={
-                                errors.password ? 'login-password-error login-password-hint' : 'login-password-hint'
-                            }
-                        />
-                        <Form.Control.Feedback type="invalid" id="login-password-error">
-                            {errors.password}
-                        </Form.Control.Feedback>
-                        <Form.Text id="login-password-hint">
-                            Demo app: Don't use a real password.
-                        </Form.Text>
-                    </Form.Group>
-                    
-                    <Button type="submit" className="w-100" disabled={submitting}>
-                        {submitting ? (
-                            <>
-                                {/* aria-hidden: the "Logging in…" text already says what's happening. */}
-                                <Spinner size="sm" aria-hidden="true" className="me-2"/>
-                                Logging in...
-                            </>
-                        ) : (
-                            'Log in'
-                        )}
+                    <FormTextField
+                        id="login-password"
+                        label="Password"
+                        inputRef={passwordRef}
+                        type="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => handlePasswordChange(e.target.value)}
+                        error={errors.password}
+                        hint="Demo app: Don't use a real password."
+                    />
+
+                    {/* `loading` shows a spinner and disables the button, so it can't be
+                        clicked twice. */}
+                    <Button
+                        type="submit"
+                        variant="contained"
+                        fullWidth
+                        sx={{ mt: 2 }}
+                        loading={submitting}
+                        loadingPosition="start"
+                    >
+                        {submitting ? 'Logging in...' : 'Log in'}
                     </Button>
-                </Form>
-                
-                <hr />
-                <Button type="button" variant="outline-secondary" className="w-100" onClick={handleDemoLogin}>
+                </Box>
+
+                <Divider sx={{ my: 2 }} />
+                <Button type="button" variant="outlined" color="secondary" fullWidth onClick={handleDemoLogin}>
                     Use demo account
                 </Button>
-                {/* Pass location.state along so the "return to the page you wanted" redirect still works. */}
-                <p className="mt-3 mb-0 text-center">
-                    New to ChessIQ? <Link to="/register" state={location.state}>Create an account</Link>
-                </p>
-            </Card.Body>
+                {/* Pass location.state along so the "return to the page you wanted" redirect still works.
+                    component={Link} gives MUI's link styling with React Router navigation. */}
+                <Typography sx={{ mt: 2, textAlign: "center" }}>
+                    New to ChessIQ?{' '}
+                    <MuiLink component={Link} to="/register" state={location.state}>Create an account</MuiLink>
+                </Typography>
+            </CardContent>
         </Card>
     )
-
-
-
-
-
-
-
-
-
-
-
-
 }

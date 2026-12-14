@@ -1,0 +1,163 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
+import { PlayerProfile } from '../src/pages/PlayerProfile';
+import { fetchFullPlayerData } from '../src/services/playerService';
+import type { PlayerProfileData } from '../src/types/player';
+
+// Keep real validation and children while replacing the boundary that fetches data.
+vi.mock('../src/services/playerService', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('../src/services/playerService')>();
+    return { ...actual, fetchFullPlayerData: vi.fn() };
+});
+
+const fetchPlayerData = vi.mocked(fetchFullPlayerData);
+
+function profileData(username = 'DrNykterstein'): PlayerProfileData {
+    return {
+        user: {
+            id: username.toLowerCase(),
+            username,
+            profile: { bio: 'I enjoy quick chess games.' },
+            count: { all: 120, rated: 100, win: 70, loss: 40, draw: 10 },
+            perfs: {
+                blitz: { games: 42, rating: 2400, rd: 40, prog: 19, rank: 50 },
+                storm: { runs: 6, score: 35 },
+            },
+        },
+        status: { isOnline: true, isPlaying: true },
+    };
+}
+
+function pendingProfile() {
+    let resolve!: (value: PlayerProfileData) => void;
+    const promise = new Promise<PlayerProfileData>((fulfill) => {
+        resolve = fulfill;
+    });
+    return { promise, resolve };
+}
+
+function renderProfile(path = '/players/DrNykterstein') {
+    render(
+        <MemoryRouter initialEntries={[path]}>
+            <Link to="/players/Hikaru">Open Hikaru profile</Link>
+            <Routes>
+                <Route path="/players" element={<PlayerProfile />} />
+                <Route path="/players/:username" element={<PlayerProfile />} />
+            </Routes>
+        </MemoryRouter>,
+    );
+}
+
+beforeEach(() => {
+    fetchPlayerData.mockReset();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+});
+
+afterEach(() => {
+    vi.restoreAllMocks();
+});
+
+describe('Player profile loading and data', () => {
+    it('shows loading until the requested profile is available', async () => {
+        const pending = pendingProfile();
+        fetchPlayerData.mockReturnValueOnce(pending.promise);
+        renderProfile();
+
+        expect(screen.getByText('Loading profile for DrNykterstein...')).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'DrNykterstein' })).toBeNull();
+        expect(fetchPlayerData).toHaveBeenCalledTimes(1);
+        expect(fetchPlayerData).toHaveBeenCalledWith('DrNykterstein');
+
+        await act(async () => {
+            pending.resolve(profileData());
+        });
+
+        expect(screen.getByRole('heading', { level: 1, name: 'DrNykterstein' })).toBeTruthy();
+        expect(screen.queryByText(/Loading profile/)).toBeNull();
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('renders the real profile card, player status, and mode statistics', async () => {
+        fetchPlayerData.mockResolvedValueOnce(profileData());
+        renderProfile();
+
+        expect(await screen.findByRole('heading', {
+            level: 1,
+            name: 'DrNykterstein',
+        })).toBeTruthy();
+        expect(screen.getByText('Online In Game')).toBeTruthy();
+        expect(screen.getByText('I enjoy quick chess games.')).toBeTruthy();
+        expect(screen.getByText(/All: 120 \| Rated: 100 \| Wins: 70 \| Loss: 40 \| Draw: 10/)).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'BLITZ' })).toBeTruthy();
+        expect(screen.getByText('Games: 42 | Rating: 2400')).toBeTruthy();
+        expect(screen.getByRole('heading', { name: 'STORM' })).toBeTruthy();
+        expect(screen.getByText('Runs: 6 | Score: 35')).toBeTruthy();
+    });
+
+    it('fetches the next username and shows loading during a route parameter change', async () => {
+        const nextProfile = pendingProfile();
+        fetchPlayerData
+            .mockResolvedValueOnce(profileData())
+            .mockReturnValueOnce(nextProfile.promise);
+        renderProfile();
+        await screen.findByRole('heading', { level: 1, name: 'DrNykterstein' });
+
+        fireEvent.click(screen.getByRole('link', { name: 'Open Hikaru profile' }));
+
+        expect(screen.getByText('Loading profile for Hikaru...')).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'DrNykterstein' })).toBeNull();
+        expect(fetchPlayerData).toHaveBeenNthCalledWith(2, 'Hikaru');
+
+        await act(async () => {
+            nextProfile.resolve(profileData('Hikaru'));
+        });
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Hikaru' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'DrNykterstein' })).toBeNull();
+        expect(screen.queryByText(/Loading profile/)).toBeNull();
+    });
+});
+
+describe('Player profile failures and recovery', () => {
+    it('shows a missing-username message and search without making a request', async () => {
+        renderProfile('/players');
+
+        expect((await screen.findByRole('alert')).textContent).toBe('Username is missing.');
+        expect(screen.getByRole('textbox', { name: 'search lichess username' })).toBeTruthy();
+        expect(fetchPlayerData).not.toHaveBeenCalled();
+        expect(screen.queryByText(/Loading profile/)).toBeNull();
+    });
+
+    it.each([
+        ['a service error message', 'Player was not found on Lichess', 'Player was not found on Lichess'],
+        ['a generic message when the error has no message', '', 'Something went wrong while loading this profile.'],
+    ])('shows %s and offers another search', async (_description, errorMessage, displayedMessage) => {
+        fetchPlayerData.mockRejectedValueOnce(new Error(errorMessage));
+        renderProfile();
+
+        expect((await screen.findByRole('alert')).textContent).toBe(displayedMessage);
+        expect(screen.getByRole('textbox', { name: 'search lichess username' })).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'search' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { name: 'DrNykterstein' })).toBeNull();
+        expect(screen.queryByText(/Loading profile/)).toBeNull();
+    });
+
+    it('lets the user search for another profile after a failed lookup', async () => {
+        fetchPlayerData
+            .mockRejectedValueOnce(new Error('Player was not found on Lichess'))
+            .mockResolvedValueOnce(profileData('Hikaru'));
+        renderProfile('/players/UnknownPlayer');
+        await screen.findByRole('alert');
+        const input = screen.getByRole('textbox', { name: 'search lichess username' });
+
+        fireEvent.change(input, { target: { value: 'Hikaru' } });
+        fireEvent.submit(input.closest('form')!);
+
+        expect(await screen.findByRole('heading', { level: 1, name: 'Hikaru' })).toBeTruthy();
+        expect(fetchPlayerData).toHaveBeenNthCalledWith(1, 'UnknownPlayer');
+        expect(fetchPlayerData).toHaveBeenNthCalledWith(2, 'Hikaru');
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('textbox', { name: 'search lichess username' })).toBeNull();
+    });
+});

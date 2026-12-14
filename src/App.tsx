@@ -15,12 +15,15 @@
  * Pages that haven't been built yet use PlaceholderPage. Replace them with real
  * page components as each feature is built.
  */
-import { Route, Routes } from 'react-router-dom'
-import { AppLayout } from './components/layout/AppLayout'
-import { PlaceholderPage } from './components/common/PlaceholderPage'
-import { Login } from './pages/Login'
-import { ProtectedRoute } from './routes/ProtectedRoute'
-import { Register } from './pages/Register'
+import { Route, Routes } from "react-router-dom";
+import { AppLayout } from "./components/layout/AppLayout";
+import { PlaceholderPage } from "./components/common/PlaceholderPage";
+import { Login } from "./pages/Login";
+import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { Register } from "./pages/Register";
+import { PlayerProfile } from "./pages/PlayerProfile";
+import { Players } from "./pages/Players";
+import { Compare } from "./pages/Compare";
 import GameViewer from './pages/GameViewer'
 
 export default function App() {
@@ -34,27 +37,45 @@ export default function App() {
         <Route path="register" element={<Register />} />
 
         {/* Player Intelligence (Dev 1) */}
-        <Route path="players" element={<PlaceholderPage title="Player search" />} />
-        <Route path="players/:username" element={<PlaceholderPage title="Player profile" />} />
+        <Route path="players" element={<Players />} />
+        <Route path="players/:username" element={<PlayerProfile />} />
 
         {/* Game Intelligence (Dev 2) */}
-        <Route path="players/:username/games" element={<PlaceholderPage title="Game history" />} />
-        <Route path="players/:username/openings" element={<PlaceholderPage title="Openings" />} />
-        <Route path="leaderboards" element={<PlaceholderPage title="Leaderboards" />} />
-        <Route path="games/:gameId" element={<GameViewer />} />
+        <Route
+          path="players/:username/games"
+          element={<PlaceholderPage title="Game history" />}
+        />
+        <Route
+          path="players/:username/openings"
+          element={<PlaceholderPage title="Openings" />}
+        />
+        <Route
+          path="leaderboards"
+          element={<PlaceholderPage title="Leaderboards" />}
+        />
+        <Route
+          path="games/:gameId"
+          element={<GameViewer />}
+        />
 
         {/* User Intelligence (Dev 3) */}
-        <Route path="compare" element={<PlaceholderPage title="Compare players" />} />
+        <Route path="compare" element={<Compare />} />
 
         {/* Everything inside this route requires login (US-39). */}
         <Route element={<ProtectedRoute />}>
-          <Route path="dashboard" element={<PlaceholderPage title="Dashboard" />} />
-          <Route path="favorites" element={<PlaceholderPage title="Favorites" />} />
+          <Route
+            path="dashboard"
+            element={<PlaceholderPage title="Dashboard" />}
+          />
+          <Route
+            path="favorites"
+            element={<PlaceholderPage title="Favorites" />}
+          />
         </Route>
 
         {/* "*" matches any URL not matched above. */}
         <Route path="*" element={<PlaceholderPage title="Page not found" />} />
       </Route>
     </Routes>
-  )
+  );
 }

@@ -1,6 +1,7 @@
 // Shared test setup. vite.config.ts (test.setupFiles) loads this before every test file.
 import { afterEach }  from 'vitest'
 import { cleanup } from '@testing-library/react'
+import { resetApiClient } from '../src/services/apiClient'
 
 
 // After EACH test, reset everything so tests can't affect one another:
@@ -9,4 +10,6 @@ afterEach(() => {
     cleanup()
     // Delete saved users and sessions, so every test starts logged out with no accounts.
     localStorage.clear()
+    // Empty the Lichess request queue and cache, so mocked responses can't leak between tests.
+    resetApiClient()
 })
