@@ -15,6 +15,7 @@ export function RatingHistoryChart({ history }: RatingHistoryChartProps) {
   const highestRating = Math.max(...ratings);
   const lowestRating = Math.min(...ratings);
   const currentRating = ratings[ratings.length - 1];
+
   return (
     <Card variant="outlined">
       <CardContent>
@@ -38,10 +39,10 @@ export function RatingHistoryChart({ history }: RatingHistoryChartProps) {
             {
               data: dates,
               scaleType: "utc",
-              valueFormatter: (date: Date) =>
-                date.toLocaleDateString("en-US", {
+              valueFormatter: (date: Date | null | undefined) =>
+                date?.toLocaleDateString("en-US", {
                   timeZone: "UTC",
-                }),
+                }) ?? "",
             },
           ]}
           series={[

@@ -39,11 +39,6 @@ export function RatingHistoryPanel({ ratingHistory }: RatingHistoryPanelProps) {
     points: filterRatingHistoryByTime(selectedHistory.points, timeRange),
   };
 
-  console.log("Full rating history:", ratingHistory);
-  console.log("Available modes:", availableModes);
-  console.log("Selected history:", selectedHistory);
-  console.log("Filtered history:", filteredHistory);
-
   return (
     <Box sx={{ width: "100%" }}>
       <Stack spacing={2}>
@@ -96,7 +91,12 @@ export function RatingHistoryPanel({ ratingHistory }: RatingHistoryPanelProps) {
         </Stack>
 
         {/* Rating history chart */}
-        {filteredHistory.points.length > 0 ? (
+        {filteredHistory.points.length === 1 ? (
+          <Typography color="text.secondary" sx={{ textAlign: "center" }}>
+            Only one rating for this time range:{" "}
+            {filteredHistory.points[0].rating}
+          </Typography>
+        ) : filteredHistory.points.length > 0 ? (
           <RatingHistoryChart history={filteredHistory} />
         ) : (
           <Typography color="text.secondary" sx={{ textAlign: "center" }}>
