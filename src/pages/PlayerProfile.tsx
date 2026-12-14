@@ -11,6 +11,9 @@ import { Alert, Box, Grid, Stack, Typography } from "@mui/material";
 import { Players } from "./Players";
 import { normalizeRatingHistory } from "../utils/ratingUtils";
 import { RatingHistoryPanel } from "../components/charts/RatingHistoryPanel";
+import type { LichessGame } from "../types/comparison";
+import { fetchRecentGames } from "../services/comparisonService";
+import GameCard from "../components/chess/GameCard";
 
 export function PlayerProfile() {
   const { username } = useParams();
@@ -22,6 +25,10 @@ export function PlayerProfile() {
   const [ratingHistory, setRatingHistory] = useState<RatingHistory[]>([]);
   const [ratingLoading, setRatingLoading] = useState(true);
   const [ratingError, setRatingError] = useState<string | null>(null);
+
+  // Games
+  const [games, setGames] = useState<LichessGame[]>([]);
+  const [gamesError, setGamesError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -62,6 +69,14 @@ export function PlayerProfile() {
         (setRatingError(err.message || "Failed to load rating history."),
           setRatingLoading(false));
       });
+
+    fetchRecentGames(username, 10)
+      .then(games => {
+        setGames(games)
+      })
+      .catch(err => {
+        setGamesError(err.message || "Failed to load games.")
+      })
   }, [username]);
 
   if (loading) {
@@ -81,6 +96,10 @@ export function PlayerProfile() {
 
   const { user, status } = data;
 
+  let gameCards = games.map((game, index) => {
+    return <GameCard game={game} player={user.username} key={game.id} />
+  })
+
   return (
     <Box sx={{ flexGrow: 1 }}>
       <Grid container spacing={2} sx={{ justifyContent: "center" }}>
@@ -98,6 +117,7 @@ export function PlayerProfile() {
               />
             )}
           </Grid>
+          {gameCards}
         </Stack>
         <Grid>
           <PlayerModeList user={user} />

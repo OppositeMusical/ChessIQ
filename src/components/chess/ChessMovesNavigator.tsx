@@ -1,5 +1,6 @@
 import './ChessMovesNavigator.css'
 import type { GameState } from "../../pages/GameViewer"
+import { Button, ButtonGroup, Grid, Slider } from '@mui/material';
 
 function ChessMovesNavigator({ state, setGameState }: { state: GameState, setGameState: (newState: GameState) => void }) {
   function navigateToMove(index: number) {
@@ -35,24 +36,28 @@ function ChessMovesNavigator({ state, setGameState }: { state: GameState, setGam
   }
 
   const movesList = state.moves.moves.map((move, index) => {
-    const className = index == state.currentMove ? "btn-secondary" : "btn-dark";
-    return <button className={`btn ${className}`} onClick={() => navigateToMove(index)}>{move.san}</button>
+    return {
+      value: index,
+      label: move.san
+    }
   });
 
   return (
-    <div className="container">
-      <div className="row">
-        <button className="chess-nav-btn btn btn-secondary col-sm" onClick={goPrevious}>Previous move</button>
-        <button className="chess-nav-btn btn btn-secondary col-sm" onClick={goNext}>Next move</button>
-      </div>
-      <div className="row">
-        <div className="chess-navigator-moves-list ">
-          <div className="btn-group">
-            {movesList}
-          </div>
-        </div>
-      </div>
-    </div>
+    <Grid className="chess-navigator-moves-list" style={{ textAlign: "center" }}>
+      <ButtonGroup variant="contained" aria-label="Previous/Next">
+        <Button onClick={goPrevious}>Previous</Button>
+        <Button onClick={goNext}>Next</Button>
+      </ButtonGroup>
+      <Slider
+        aria-label="Moves list"
+        step={1}
+        min={0}
+        max={movesList.length}
+        valueLabelDisplay="off"
+        onChange={(_, value) => navigateToMove(value as number)}
+        value={state.currentMove}
+      />
+    </Grid>
   )
 }
 

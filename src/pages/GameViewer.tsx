@@ -3,10 +3,8 @@ import { useParams } from "react-router-dom";
 import ChessBoardComponent from "../components/chess/ChessBoardComponent";
 import { ChessBoard, ChessMoves } from "../types/ChessBoardTypes";
 import ChessMovesNavigator from "../components/chess/ChessMovesNavigator";
-
-type GameInfo = {
-  moves: string
-};
+import { Box, Grid, Typography } from "@mui/material";
+import type { LichessGame } from "../types/comparison";
 
 type GameState = {
   currentMove: number,
@@ -18,6 +16,7 @@ function GameViewer() {
   let params = useParams();
 
   let [gameState, setGameState] = useState<GameState | null>(null);
+  let [game, setGame] = useState<LichessGame | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -27,7 +26,8 @@ function GameViewer() {
           Accept: "application/json",
         }
       });
-      let json = await response.json() as GameInfo;
+      let json = await response.json() as LichessGame
+      setGame(json);
 
       setGameState({
         currentMove: 0,
@@ -39,13 +39,21 @@ function GameViewer() {
     fetchData();
   }, []);
 
+  let whiteUser = game?.players.white.user;
+  let blackUser = game?.players.black.user;
+
+  let whiteUsername = whiteUser === undefined ? "Unknown user" : whiteUser.name;
+  let blackUsername = blackUser === undefined ? "Unknown user" : blackUser.name;
+
   return (
-    <div className="d-flex justify-content-center overflow-auto">
-      <div>
-        {gameState && <ChessBoardComponent state={gameState} />}
-        {gameState && <ChessMovesNavigator state={gameState} setGameState={setGameState} />}
-      </div>
-    </div>
+    <Grid>
+      <Typography variant="h3" color="primary">
+        {game && whiteUsername + " (white) vs. " + blackUsername + " (black)"}
+      </Typography>
+      <br />
+      {gameState && <ChessBoardComponent state={gameState} />}
+      {gameState && <ChessMovesNavigator state={gameState} setGameState={setGameState} />}
+    </Grid>
   );
 }
 

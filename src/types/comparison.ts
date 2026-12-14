@@ -9,27 +9,29 @@ import type { PerfStat } from "./player";
  * Each point is [year, month, day, rating]. The month is 0-based: 0 = January.
  */
 
-export interface RatingHistorySeries {name: string; points: [number, number, number, number][]}
+export interface RatingHistorySeries { name: string; points: [number, number, number, number][] }
 
 /**
  * GET /api/crosstable/{user1}/{user2}: the head-to-head score.
  * `users` maps each LOWERCASE user id to their score (win = 1, draw = 0.5).
  */
-export interface Crosstable {users: Record<string, number>; nbGames: number}
+export interface Crosstable { users: Record<string, number>; nbGames: number }
 
 /** One player in an exported game. `user` is missing for anonymous players and the AI. */
-export interface GamePlayer { user?: {id: string; name: string}; rating?: number}
+export interface GamePlayer { user?: { id: string; name: string }; rating?: number }
 
 /** One game from GET /api/games/user/{username} (one line of NDJSON). */
 export interface LichessGame {
     id: string;
     rated: boolean;
+    variant: "standard" | "chess960" | "crazyhouse" | "antichess" | "atomic" | "horde" | "kingOfTheHill" | "racingKings" | "threeCheck" | "fromPosition";
     speed: string;
     perf: string;
     status: string;              // e.g. "mate", "resign", "draw", "aborted"
     winner?: "white" | "black";  // Missing = draw (or the game didn't finish).
     players: { white: GamePlayer; black: GamePlayer };
     opening?: { eco: string; name: string; ply: number };
+    moves: string;
 }
 
 /** One row of the ratings table (US-41). A missing side means that player hasn't played the mode. */
@@ -65,7 +67,7 @@ export interface GameStats {
     draws: number;
     losses: number;
     winRate: number | null; // 0-1, or null when there are no finished games.
-    topOpenings: { name: string; games: number; share: number} [];
+    topOpenings: { name: string; games: number; share: number }[];
 }
 
 /** A comparison saved by a logged-in user (US-45). */
