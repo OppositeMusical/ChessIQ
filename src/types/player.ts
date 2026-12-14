@@ -106,3 +106,29 @@ export interface PlayerProfileData {
   user: LichessUserResponse;
   status: PlayerStatus;
 }
+
+// Rating history
+
+export type RatingPointRaw = [
+  year: number,
+  month: number,
+  day: number,
+  rating: number,
+];
+
+export interface RatingHistoryRaw {
+  name: string;
+  points: RatingPointRaw[];
+}
+
+export interface RatingPoint {
+  date: Date;
+  rating: number;
+}
+
+export interface RatingHistory {
+  gameMode: string;
+  points: RatingPoint[];
+}
+
+export type RatingTimeRange = "1M" | "3M" | "6M" | "1Y" | "ALL";
