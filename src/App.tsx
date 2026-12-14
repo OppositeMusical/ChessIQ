@@ -25,6 +25,7 @@ import { PlayerProfile } from "./pages/PlayerProfile";
 import { Players } from "./pages/Players";
 import { Compare } from "./pages/Compare";
 import GameViewer from './pages/GameViewer'
+import GameFinder from "./pages/GameFinder";
 
 export default function App() {
   return (
@@ -43,7 +44,7 @@ export default function App() {
         {/* Game Intelligence (Dev 2) */}
         <Route
           path="players/:username/games"
-          element={<PlaceholderPage title="Game history" />}
+          element={<GameFinder />}
         />
         <Route
           path="players/:username/openings"
