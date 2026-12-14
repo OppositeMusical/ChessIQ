@@ -12,7 +12,7 @@ import {
   Typography,
 } from "@mui/material";
 import { filterRatingHistoryByTime } from "../../utils/ratingUtils";
-import { RatingHistoryChart } from "./RatingHistoryChart";
+import { PlayerRatingHistoryChart } from "./PlayerRatingHistoryChart";
 
 interface RatingHistoryPanelProps {
   ratingHistory: RatingHistory[];
@@ -97,7 +97,7 @@ export function RatingHistoryPanel({ ratingHistory }: RatingHistoryPanelProps) {
             {filteredHistory.points[0].rating}
           </Typography>
         ) : filteredHistory.points.length > 0 ? (
-          <RatingHistoryChart history={filteredHistory} />
+          <PlayerRatingHistoryChart history={filteredHistory} />
         ) : (
           <Typography color="text.secondary" sx={{ textAlign: "center" }}>
             No rating history available for this time range.

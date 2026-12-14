@@ -5,7 +5,7 @@ interface RatingHistoryChartProps {
   history: RatingHistory;
 }
 
-export function RatingHistoryChart({ history }: RatingHistoryChartProps) {
+export function PlayerRatingHistoryChart({ history }: RatingHistoryChartProps) {
   if (history.points.length === 0) {
     return <Typography>No rating history avaliable.</Typography>;
   }
