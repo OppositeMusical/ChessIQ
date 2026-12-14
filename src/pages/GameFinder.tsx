@@ -13,7 +13,7 @@ function GameFinder() {
   const { username } = useParams() as { username: string };
 
   useEffect(() => {
-    fetchRecentGames(username)
+    fetchRecentGames(username, 100)
       .then(games => {
         setGames(games);
       })
@@ -26,8 +26,8 @@ function GameFinder() {
     return (re.test(whiteUsername || "") && whiteUsername !== username.toUpperCase()) || (re.test(blackUsername || "") && blackUsername !== username.toUpperCase());
   }).map(game => {
     return (
-      <Grid size={{ xs: 2, sm: 4, md: 4 }}>
-        <GameCard game={game} player={username} key={game.id} />
+      <Grid size={{ xs: 2, sm: 4, md: 4 }} key={game.id}>
+        <GameCard game={game} player={username} />
       </Grid>
     )
   })

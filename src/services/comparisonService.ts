@@ -76,7 +76,7 @@ export const RECENT_GAMES_LIMIT = 50;
  * Lichess sends these as NDJSON (one game per line), not as a JSON array.
  */
 export async function fetchRecentGames(username: string, max = RECENT_GAMES_LIMIT): Promise<LichessGame[]> {
-    let localStorageKey = `${username}_recent_games`;
+    let localStorageKey = `${username}_recent_games_${max}`;
 
     let maybeCached = localStorage.getItem(localStorageKey);
     if (maybeCached !== null) {
