@@ -1,0 +1,48 @@
+@font-face {
+  font-family: "Chess";
+  src: url("../../assets/CHEQ_TT.TTF")
+}
+
+.chessboard {
+  color: #888;
+  font-family: "Chess";
+  font-size: 325%;
+  outline: 5px solid black;
+  display: grid;
+  width: 28vw;
+  height: 28vw;
+  grid-template-rows: repeat(8, 3.5vw);
+  grid-template-columns: repeat(8, 3.5vw);
+}
+
+
+.chessboardItemOdd {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.chessboardItemOdd:nth-child(even) {
+  background-color: black;
+}
+
+.chessboardItemOdd:nth-child(odd) {
+  background-color: white;
+}
+
+
+.chessboardItemEven {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.chessboardItemEven:nth-child(odd) {
+  background-color: black;
+}
+
+.chessboardItemEven:nth-child(even) {
+  background-color: white;
+}

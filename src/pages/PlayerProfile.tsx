@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { type RatingHistory, type PlayerProfileData } from "../types/player";
 import {
   fetchFullPlayerData,
@@ -7,13 +7,18 @@ import {
 } from "../services/playerService";
 import PlayerModeList from "../components/players/PlayerModeList";
 import { PlayerProfileCard } from "../components/players/PlayerProfileCard";
-import { Alert, Box, Grid, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Grid, Stack, Typography } from "@mui/material";
 import { Players } from "./Players";
 import { normalizeRatingHistory } from "../utils/ratingUtils";
 import { RatingHistoryPanel } from "../components/charts/RatingHistoryPanel";
+import type { LichessGame } from "../types/comparison";
+import { fetchRecentGames } from "../services/comparisonService";
+import GameCard from "../components/chess/GameCard";
 import { FavoriteButton } from "../components/dashboard/FavoriteButton";
 
 export function PlayerProfile() {
+  let navigate = useNavigate();
+
   const { username } = useParams();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<PlayerProfileData | null>(null);
@@ -23,6 +28,10 @@ export function PlayerProfile() {
   const [ratingHistory, setRatingHistory] = useState<RatingHistory[]>([]);
   const [ratingLoading, setRatingLoading] = useState(true);
   const [ratingError, setRatingError] = useState<string | null>(null);
+
+  // Games
+  const [games, setGames] = useState<LichessGame[]>([]);
+  const [gamesError, setGamesError] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
@@ -63,6 +72,14 @@ export function PlayerProfile() {
         (setRatingError(err.message || "Failed to load rating history."),
           setRatingLoading(false));
       });
+
+    fetchRecentGames(username, 5)
+      .then(games => {
+        setGames(games)
+      })
+      .catch(err => {
+        setGamesError(err.message || "Failed to load games.")
+      })
   }, [username]);
 
   if (loading) {
@@ -81,6 +98,10 @@ export function PlayerProfile() {
   }
 
   const { user, status } = data;
+
+  let gameCards = games.map((game, index) => {
+    return <GameCard game={game} player={user.username} key={game.id} />
+  })
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -106,6 +127,10 @@ export function PlayerProfile() {
               />
             )}
           </Grid>
+          <Button variant="contained" onClick={() => navigate(`/players/${username}/games`)}>
+            View all games
+          </Button>
+          {gameCards}
         </Stack>
         <Grid>
           <PlayerModeList user={user} />

@@ -9,6 +9,7 @@ import { parseNdjson } from "../utils/ndjson";
 import { validateUsername } from "./playerService";
 import type { LichessUserResponse } from "../types/player";
 import type { Crosstable, LichessGame, RatingHistorySeries } from "../types/comparison";
+import { readJSON, writeJSON } from "./storageService";
 
 /** Validation messages for the two-player form. {} = both names are fine. */
 export interface ComparisonErrors {
@@ -76,6 +77,13 @@ export const RECENT_GAMES_LIMIT = 50;
  * Lichess sends these as NDJSON (one game per line), not as a JSON array.
  */
 export async function fetchRecentGames(username: string, max = RECENT_GAMES_LIMIT): Promise<LichessGame[]> {
+    let localStorageKey = `${username}_recent_games_${max}`;
+
+    let maybeCached = readJSON(localStorageKey, null);
+    if (maybeCached !== null) {
+        return parseNdjson<LichessGame>(maybeCached)
+    }
+
     const response = await lichessFetch(
         `/api/games/user/${encodeURIComponent(username)}?max=${max}&opening=true&moves=false`,
         "application/x-ndjson",
@@ -83,7 +91,12 @@ export async function fetchRecentGames(username: string, max = RECENT_GAMES_LIMI
     if (!response.ok) {
         throw new Error(`Couldn't load ${username}'s games (HTTP ${response.status}).`);
     }
-    return parseNdjson<LichessGame>(await response.text());
+
+    let responseText = await response.text();
+
+    writeJSON(localStorageKey, responseText);
+
+    return parseNdjson<LichessGame>(responseText);
 }
 
 /** Both players' recent games. */

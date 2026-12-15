@@ -24,6 +24,8 @@ import { Register } from "./pages/Register";
 import { PlayerProfile } from "./pages/PlayerProfile";
 import { Players } from "./pages/Players";
 import { Compare } from "./pages/Compare";
+import GameViewer from './pages/GameViewer'
+import GameFinder from "./pages/GameFinder";
 import { Dashboard } from "./pages/Dashboard";
 import { Favorites } from "./pages/Favorites";
 
@@ -44,7 +46,7 @@ export default function App() {
         {/* Game Intelligence (Dev 2) */}
         <Route
           path="players/:username/games"
-          element={<PlaceholderPage title="Game history" />}
+          element={<GameFinder />}
         />
         <Route
           path="players/:username/openings"
@@ -56,7 +58,7 @@ export default function App() {
         />
         <Route
           path="games/:gameId"
-          element={<PlaceholderPage title="Game analysis" />}
+          element={<GameViewer />}
         />
 
         {/* User Intelligence (Dev 3) */}
