@@ -26,7 +26,7 @@ function GameCard({ game, player }: { game: LichessGame, player: string }) {
 
   let setNotBookmarked = () => {
     if (isBookmarked) {
-      bookmarkedGames = bookmarkedGames.filter(value => value === game.id);
+      bookmarkedGames = bookmarkedGames.filter(value => value !== game.id);
       localStorage.setItem(bookmarkedGamesKey, JSON.stringify(bookmarkedGames));
       setIsBookmarked(false);
     }
