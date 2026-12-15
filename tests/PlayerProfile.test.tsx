@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { PlayerProfile } from '../src/pages/PlayerProfile';
+import { AuthProvider } from '../src/context/AuthProvider';
 import { fetchFullPlayerData } from '../src/services/playerService';
 import type { PlayerProfileData } from '../src/types/player';
 
@@ -40,11 +41,14 @@ function pendingProfile() {
 function renderProfile(path = '/players/DrNykterstein') {
     render(
         <MemoryRouter initialEntries={[path]}>
-            <Link to="/players/Hikaru">Open Hikaru profile</Link>
-            <Routes>
-                <Route path="/players" element={<PlayerProfile />} />
-                <Route path="/players/:username" element={<PlayerProfile />} />
-            </Routes>
+            {/* The profile's FavoriteButton (Epic 9) reads login state, so it needs AuthProvider. */}
+            <AuthProvider>
+                <Link to="/players/Hikaru">Open Hikaru profile</Link>
+                <Routes>
+                    <Route path="/players" element={<PlayerProfile />} />
+                    <Route path="/players/:username" element={<PlayerProfile />} />
+                </Routes>
+            </AuthProvider>
         </MemoryRouter>,
     );
 }

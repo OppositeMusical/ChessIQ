@@ -24,6 +24,8 @@ import { Register } from "./pages/Register";
 import { PlayerProfile } from "./pages/PlayerProfile";
 import { Players } from "./pages/Players";
 import { Compare } from "./pages/Compare";
+import { Dashboard } from "./pages/Dashboard";
+import { Favorites } from "./pages/Favorites";
 
 export default function App() {
   return (
@@ -62,14 +64,9 @@ export default function App() {
 
         {/* Everything inside this route requires login (US-39). */}
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="dashboard"
-            element={<PlaceholderPage title="Dashboard" />}
-          />
-          <Route
-            path="favorites"
-            element={<PlaceholderPage title="Favorites" />}
-          />
+          {/* Epic 9: personalized dashboard (US-47) and favorites (US-48, US-49). */}
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="favorites" element={<Favorites />} />
         </Route>
 
         {/* "*" matches any URL not matched above. */}
