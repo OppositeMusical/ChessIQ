@@ -1,4 +1,4 @@
-import { Box, Divider, Grid, IconButton, InputBase, Paper, Stack, Typography } from "@mui/material"
+import { Box, Grid, InputBase, Paper, Typography } from "@mui/material"
 import type { LichessGame } from "../types/comparison";
 import { useEffect, useRef, useState } from "react";
 import { fetchRecentGames } from "../services/comparisonService";
@@ -66,7 +66,7 @@ function GameFinder() {
         </Paper>
       </Box>
       <br />
-      <Grid container spacing={2} sx={{ justifyContent: "center" }} columns={{ xs: 4, sm: 8, md: 12 }}>
+      <Grid container spacing={0} sx={{ justifyContent: "center" }} columns={12}>
         {gameCards}
       </Grid>
     </Box >
