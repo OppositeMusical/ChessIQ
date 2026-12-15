@@ -28,7 +28,7 @@ function renderAppAt(path: string) {
 const logInLink = () => screen.queryByRole("link", { name: "Log in" });
 const logOutButton = () => screen.queryByRole("button", { name: "Log out" });
 // PlaceholderPage renders each page's title as an <h1>.
-const pageHeading = (name: string) =>
+const pageHeading = (name: string | RegExp) =>
   screen.queryByRole("heading", { level: 1, name });
 
 describe("Navbar account controls", () => {
@@ -87,7 +87,7 @@ describe("Logging out (US-36)", () => {
   it("goes to the home page, not /login, when logging out from a protected page", async () => {
     await register("magnus", "password1");
     renderAppAt("/dashboard");
-    expect(pageHeading("Dashboard")).toBeTruthy();
+    expect(pageHeading("Welcome back, magnus")).toBeTruthy();
 
     fireEvent.click(logOutButton()!);
 
@@ -142,6 +142,6 @@ describe("Logging out (US-36)", () => {
     // Back skips the replaced /dashboard entry and returns to /players.
     await waitFor(() => expect(window.location.pathname).toBe("/players"));
     expect(pageHeading("Player Search")).toBeTruthy();
-    expect(pageHeading("Dashboard")).toBeNull();
+    expect(pageHeading(/Welcome back/)).toBeNull();
   });
 });
