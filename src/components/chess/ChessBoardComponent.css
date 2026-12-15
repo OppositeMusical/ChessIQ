@@ -13,6 +13,7 @@
   height: 28vw;
   grid-template-rows: repeat(8, 3.5vw);
   grid-template-columns: repeat(8, 3.5vw);
+  transition: rotate 0.65s;
 }
 
 
@@ -21,6 +22,7 @@
   align-items: center;
   justify-content: center;
   margin: 0;
+  transition: rotate 0.325s step-end;
 }
 
 .chessboardItemOdd:nth-child(even) {
@@ -37,6 +39,7 @@
   align-items: center;
   justify-content: center;
   margin: 0;
+  transition: rotate 0.325s step-end;
 }
 
 .chessboardItemEven:nth-child(odd) {

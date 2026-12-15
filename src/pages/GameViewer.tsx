@@ -3,13 +3,14 @@ import { useParams } from "react-router-dom";
 import ChessBoardComponent from "../components/chess/ChessBoardComponent";
 import { ChessBoard, ChessMoves } from "../types/ChessBoardTypes";
 import ChessMovesNavigator from "../components/chess/ChessMovesNavigator";
-import { Box, Grid, Typography } from "@mui/material";
+import { Grid, Typography } from "@mui/material";
 import type { LichessGame } from "../types/comparison";
 
 type GameState = {
   currentMove: number,
   board: ChessBoard,
-  moves: ChessMoves
+  moves: ChessMoves,
+  flipped: boolean
 };
 
 function GameViewer() {
@@ -32,7 +33,8 @@ function GameViewer() {
       setGameState({
         currentMove: 0,
         board: new ChessBoard,
-        moves: new ChessMoves(json.moves)
+        moves: new ChessMoves(json.moves),
+        flipped: false
       });
     };
 
