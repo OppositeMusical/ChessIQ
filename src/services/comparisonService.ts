@@ -9,6 +9,7 @@ import { parseNdjson } from "../utils/ndjson";
 import { validateUsername } from "./playerService";
 import type { LichessUserResponse } from "../types/player";
 import type { Crosstable, LichessGame, RatingHistorySeries } from "../types/comparison";
+import { readJSON, writeJSON } from "./storageService";
 
 /** Validation messages for the two-player form. {} = both names are fine. */
 export interface ComparisonErrors {
@@ -78,7 +79,7 @@ export const RECENT_GAMES_LIMIT = 50;
 export async function fetchRecentGames(username: string, max = RECENT_GAMES_LIMIT): Promise<LichessGame[]> {
     let localStorageKey = `${username}_recent_games_${max}`;
 
-    let maybeCached = localStorage.getItem(localStorageKey);
+    let maybeCached = readJSON(localStorageKey, null);
     if (maybeCached !== null) {
         return parseNdjson<LichessGame>(maybeCached)
     }
@@ -93,7 +94,7 @@ export async function fetchRecentGames(username: string, max = RECENT_GAMES_LIMI
 
     let responseText = await response.text();
 
-    localStorage.setItem(localStorageKey, responseText);
+    writeJSON(localStorageKey, responseText);
 
     return parseNdjson<LichessGame>(responseText);
 }

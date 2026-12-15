@@ -14,6 +14,7 @@ import { RatingHistoryPanel } from "../components/charts/RatingHistoryPanel";
 import type { LichessGame } from "../types/comparison";
 import { fetchRecentGames } from "../services/comparisonService";
 import GameCard from "../components/chess/GameCard";
+import { FavoriteButton } from "../components/dashboard/FavoriteButton";
 
 export function PlayerProfile() {
   let navigate = useNavigate();
@@ -107,6 +108,13 @@ export function PlayerProfile() {
       <Grid container spacing={2} sx={{ justifyContent: "center" }}>
         <Stack spacing={1.5} sx={{ width: "800px" }}>
           <PlayerProfileCard user={user} status={status} />
+          {/* Epic 9 (US-48, US-49): star this player for the dashboard.
+              user.username is Lichess's own spelling, not whatever was typed in the URL.
+              The key remounts the button when moving to another profile, so it
+              re-reads whether THAT player is a favorite. */}
+          <Box>
+            <FavoriteButton key={user.username} username={user.username} />
+          </Box>
           <Grid sx={{ width: "100%", maxWidth: "1000px" }}>
             {ratingLoading ? (
               <Typography>Loading rating history...</Typography>

@@ -1,34 +1,44 @@
 import { Button, Card, CardContent, Link, Stack, Typography } from "@mui/material"
 import { Link as RouterLink } from "react-router-dom"
 import type { LichessGame } from "../../types/comparison"
-import { Star, StarBorder } from "@mui/icons-material";
+import { Bookmark, BookmarkBorder } from "@mui/icons-material";
 import { useState } from "react";
+import { addBookmark, isBookmarked, removeBookmark, type GameToBookmark } from "../../services/bookmarkService";
+import { useAuth } from "../../hooks/useAuth";
 
 function GameCard({ game, player }: { game: LichessGame, player: string }) {
-  const bookmarkedGamesKey = "bookmarked_games";
+  const { session } = useAuth();
 
   let isWhite = game.players.white.user?.name === player
   let otherUser = isWhite ? game.players.black.user : game.players.white.user;
   let otherUsername = otherUser === undefined ? "Unknown user" : otherUser.name;
 
-  let lsBookmarkedGames = localStorage.getItem(bookmarkedGamesKey);
-  let bookmarkedGames: string[] = lsBookmarkedGames === null ? [] : JSON.parse(lsBookmarkedGames);
+  let isBookmarkedDefault = session !== null ? isBookmarked(session.userId, game.id) : false;
 
-  let [isBookmarked, setIsBookmarked] = useState(bookmarkedGames.find(value => value === game.id) !== undefined);
+  let [gameIsBookmarked, setGameIsBookmarked] = useState(isBookmarkedDefault);
 
-  let setBookmarked = () => {
-    if (!isBookmarked) {
-      bookmarkedGames.push(game.id);
-      localStorage.setItem(bookmarkedGamesKey, JSON.stringify(bookmarkedGames));
-      setIsBookmarked(true);
+  let whiteUser = game.players.white.user?.name || "Anonymous/AI";
+  let blackUser = game.players.black.user?.name || "Anonymous/AI";
+
+  let gameToBookmark: GameToBookmark = {
+    gameId: game.id,
+    white: whiteUser,
+    black: blackUser,
+    perf: game.perf,
+    result: game.status
+  };
+
+  function bookmark() {
+    if (session !== null) {
+      addBookmark(session.userId, gameToBookmark);
+      setGameIsBookmarked(true);
     }
   }
 
-  let setNotBookmarked = () => {
-    if (isBookmarked) {
-      bookmarkedGames = bookmarkedGames.filter(value => value !== game.id);
-      localStorage.setItem(bookmarkedGamesKey, JSON.stringify(bookmarkedGames));
-      setIsBookmarked(false);
+  function unbookmark() {
+    if (session !== null) {
+      removeBookmark(session.userId, game.id);
+      setGameIsBookmarked(false);
     }
   }
 
@@ -36,7 +46,10 @@ function GameCard({ game, player }: { game: LichessGame, player: string }) {
     <Card sx={{ textAlign: "left", margin: "1%" }} variant="outlined">
       <CardContent>
         <Stack direction="row">
-          {isBookmarked ? <Button onClick={setNotBookmarked}><Star /></Button> : <Button onClick={setBookmarked}><StarBorder /></Button>}
+          {
+            session !== null &&
+            (gameIsBookmarked ? <Button onClick={unbookmark}><Bookmark /></Button> : <Button onClick={bookmark}><BookmarkBorder /></Button>)
+          }
           <Link component={RouterLink} variant="h6" color="primary" sx={{ textDecoration: "underline" }} to={`/games/${game.id}`}>
             {player} vs. {otherUsername}
           </Link>
