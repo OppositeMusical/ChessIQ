@@ -1,6 +1,6 @@
 import './ChessMovesNavigator.css'
 import type { GameState } from "../../pages/GameViewer"
-import { Button, ButtonGroup, Grid, Slider } from '@mui/material';
+import { Button, ButtonGroup, Divider, Grid, Slider } from '@mui/material';
 
 function ChessMovesNavigator({ state, setGameState }: { state: GameState, setGameState: (newState: GameState) => void }) {
   function navigateToMove(index: number) {
@@ -35,6 +35,12 @@ function ChessMovesNavigator({ state, setGameState }: { state: GameState, setGam
     }
   }
 
+  function flip() {
+    state.flipped = !state.flipped;
+
+    setGameState({ ...state });
+  }
+
   const movesList = state.moves.moves.map((move, index) => {
     return {
       value: index,
@@ -43,10 +49,11 @@ function ChessMovesNavigator({ state, setGameState }: { state: GameState, setGam
   });
 
   return (
-    <Grid className="chess-navigator-moves-list" style={{ textAlign: "center" }}>
+    <Grid className="chess-navigator-moves-list" sx={{ textAlign: "center" }}>
       <ButtonGroup variant="contained" aria-label="Previous/Next">
         <Button onClick={goPrevious}>Previous</Button>
         <Button onClick={goNext}>Next</Button>
+        <Button onClick={flip} variant="contained">Flip</Button>
       </ButtonGroup>
       <Slider
         aria-label="Moves list"
