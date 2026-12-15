@@ -132,3 +132,45 @@ export interface RatingHistory {
 }
 
 export type RatingTimeRange = "1M" | "3M" | "6M" | "1Y" | "ALL";
+
+// Player performance statistics
+
+export interface GameResults {
+  win: number;
+  loss: number;
+  draw: number;
+}
+
+export interface StreakValue {
+  v: number;
+}
+
+export interface ResultStreak {
+  cur: StreakValue;
+  max: StreakValue;
+}
+
+export interface PlayerPerformance {
+  stat?: {
+    count: GameResults & {
+      all: number;
+      rated: number;
+    };
+
+    resultStreak: {
+      win: ResultStreak;
+      loss: ResultStreak;
+    };
+  };
+}
+
+// Player activity
+
+export interface PlayerActivity {
+  interval: {
+    start: number;
+    end: number;
+  };
+
+  games?: Record<string, GameResults>;
+}

@@ -11,6 +11,7 @@ import { Alert, Box, Grid, Stack, Typography } from "@mui/material";
 import { Players } from "./Players";
 import { normalizeRatingHistory } from "../utils/ratingUtils";
 import { RatingHistoryPanel } from "../components/charts/RatingHistoryPanel";
+import { PlayerStatsCard } from "../components/players/PlayerStatsCard";
 
 export function PlayerProfile() {
   const { username } = useParams();
@@ -22,6 +23,8 @@ export function PlayerProfile() {
   const [ratingHistory, setRatingHistory] = useState<RatingHistory[]>([]);
   const [ratingLoading, setRatingLoading] = useState(true);
   const [ratingError, setRatingError] = useState<string | null>(null);
+
+  const [selectedMode, setSelectedMode] = useState<string>("Blitz");
 
   useEffect(() => {
     setLoading(true);
@@ -81,12 +84,28 @@ export function PlayerProfile() {
 
   const { user, status } = data;
 
+  const availableModes = ratingHistory.filter(
+    (history) => history.points.length > 0,
+  );
+
+  const activeMode =
+    availableModes.find((history) => history.gameMode === selectedMode)
+      ?.gameMode ?? availableModes[0]?.gameMode;
+
   return (
     <Box sx={{ flexGrow: 1 }}>
       <Grid container spacing={2} sx={{ justifyContent: "center" }}>
-        <Stack spacing={1.5} sx={{ width: "800px" }}>
+        <Stack
+          spacing={2}
+          sx={{
+            width: "100%",
+            maxWidth: 800,
+            minWidth: 0,
+          }}
+        >
           <PlayerProfileCard user={user} status={status} />
-          <Grid sx={{ width: "100%", maxWidth: "1000px" }}>
+
+          <Grid sx={{ width: "100%" }}>
             {ratingLoading ? (
               <Typography>Loading rating history...</Typography>
             ) : ratingError ? (
@@ -95,9 +114,18 @@ export function PlayerProfile() {
               <RatingHistoryPanel
                 key={username}
                 ratingHistory={ratingHistory}
+                selectedMode={activeMode ?? ""}
+                onModeChange={setSelectedMode}
               />
             )}
           </Grid>
+
+          {activeMode && (
+            <PlayerStatsCard
+              username={user.username}
+              selectedMode={activeMode}
+            />
+          )}
         </Stack>
         <Grid>
           <PlayerModeList user={user} />
