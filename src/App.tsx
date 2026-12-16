@@ -28,6 +28,7 @@ import GameViewer from './pages/GameViewer'
 import GameFinder from "./pages/GameFinder";
 import { Dashboard } from "./pages/Dashboard";
 import { Favorites } from "./pages/Favorites";
+import { Leaderboards } from "./pages/leaderboards";
 
 export default function App() {
   return (
@@ -54,7 +55,7 @@ export default function App() {
         />
         <Route
           path="leaderboards"
-          element={<PlaceholderPage title="Leaderboards" />}
+          element={<Leaderboards />}
         />
         <Route
           path="games/:gameId"
