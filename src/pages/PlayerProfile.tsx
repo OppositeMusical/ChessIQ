@@ -15,6 +15,8 @@ import type { LichessGame } from "../types/comparison";
 import { fetchRecentGames } from "../services/comparisonService";
 import GameCard from "../components/chess/GameCard";
 import { FavoriteButton } from "../components/dashboard/FavoriteButton";
+import { PlayerStatsCard } from "../components/players/PlayerStatsCard";
+import { RecentActivitiesCard } from "../components/players/RecentActivitiesCard";
 
 export function PlayerProfile() {
   let navigate = useNavigate();
@@ -32,6 +34,8 @@ export function PlayerProfile() {
   // Games
   const [games, setGames] = useState<LichessGame[]>([]);
   const [gamesError, setGamesError] = useState<string | null>(null);
+
+  const [selectedMode, setSelectedMode] = useState<string>("Blitz");
 
   useEffect(() => {
     setLoading(true);
@@ -74,12 +78,12 @@ export function PlayerProfile() {
       });
 
     fetchRecentGames(username, 5)
-      .then(games => {
-        setGames(games)
+      .then((games) => {
+        setGames(games);
       })
-      .catch(err => {
-        setGamesError(err.message || "Failed to load games.")
-      })
+      .catch((err) => {
+        setGamesError(err.message || "Failed to load games.");
+      });
   }, [username]);
 
   if (loading) {
@@ -100,13 +104,28 @@ export function PlayerProfile() {
   const { user, status } = data;
 
   let gameCards = games.map((game, index) => {
-    return <GameCard game={game} player={user.username} key={game.id} />
-  })
+    return <GameCard game={game} player={user.username} key={game.id} />;
+  });
+
+  const availableModes = ratingHistory.filter(
+    (history) => history.points.length > 0,
+  );
+
+  const activeMode =
+    availableModes.find((history) => history.gameMode === selectedMode)
+      ?.gameMode ?? availableModes[0]?.gameMode;
 
   return (
     <Box sx={{ flexGrow: 1 }}>
       <Grid container spacing={2} sx={{ justifyContent: "center" }}>
-        <Stack spacing={1.5} sx={{ width: "800px" }}>
+        <Stack
+          spacing={2}
+          sx={{
+            width: "100%",
+            maxWidth: 800,
+            minWidth: 0,
+          }}
+        >
           <PlayerProfileCard user={user} status={status} />
           {/* Epic 9 (US-48, US-49): star this player for the dashboard.
               user.username is Lichess's own spelling, not whatever was typed in the URL.
@@ -115,7 +134,8 @@ export function PlayerProfile() {
           <Box>
             <FavoriteButton key={user.username} username={user.username} />
           </Box>
-          <Grid sx={{ width: "100%", maxWidth: "1000px" }}>
+
+          <Grid sx={{ width: "100%" }}>
             {ratingLoading ? (
               <Typography>Loading rating history...</Typography>
             ) : ratingError ? (
@@ -124,10 +144,23 @@ export function PlayerProfile() {
               <RatingHistoryPanel
                 key={username}
                 ratingHistory={ratingHistory}
+                selectedMode={activeMode ?? ""}
+                onModeChange={setSelectedMode}
               />
             )}
           </Grid>
-          <Button variant="contained" onClick={() => navigate(`/players/${username}/games`)}>
+
+          {activeMode && (
+            <PlayerStatsCard
+              username={user.username}
+              selectedMode={activeMode}
+            />
+          )}
+          <RecentActivitiesCard username={user.username} />
+          <Button
+            variant="contained"
+            onClick={() => navigate(`/players/${username}/games`)}
+          >
             View all games
           </Button>
           {gameCards}

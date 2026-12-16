@@ -1,10 +1,13 @@
 import type {
   LichessUserResponse,
   LichessUserStatusResponse,
+  PlayerActivity,
+  PlayerPerformance,
   PlayerProfileData,
   PlayerStatus,
   RatingHistoryRaw,
 } from "../types/player";
+import { lichessJson } from "./apiClient";
 
 const LICHESS_BASE_URL = "https://lichess.org";
 
@@ -90,4 +93,26 @@ export async function fetchRatingHistory(
   console.log(response);
 
   return data;
+}
+
+// Player performance
+
+export async function fetchPlayerPerformance(
+  username: string,
+  gameMode: string,
+): Promise<PlayerPerformance> {
+  const user = encodeURIComponent(username.trim());
+  const mode = encodeURIComponent(gameMode);
+
+  return lichessJson<PlayerPerformance>(`/api/user/${user}/perf/${mode}`);
+}
+
+// Player activity
+
+export async function fetchPlayerActivity(
+  username: string,
+): Promise<PlayerActivity[]> {
+  const user = encodeURIComponent(username.trim());
+
+  return lichessJson<PlayerActivity[]>(`/api/user/${user}/activity`);
 }

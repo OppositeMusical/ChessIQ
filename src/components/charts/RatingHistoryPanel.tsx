@@ -16,10 +16,15 @@ import { PlayerRatingHistoryChart } from "./PlayerRatingHistoryChart";
 
 interface RatingHistoryPanelProps {
   ratingHistory: RatingHistory[];
+  selectedMode: string;
+  onModeChange: (mode: string) => void;
 }
 
-export function RatingHistoryPanel({ ratingHistory }: RatingHistoryPanelProps) {
-  const [selectedMode, setSelectedMode] = useState<string>("blitz");
+export function RatingHistoryPanel({
+  ratingHistory,
+  selectedMode,
+  onModeChange,
+}: RatingHistoryPanelProps) {
   const [timeRange, setTimeRange] = useState<RatingTimeRange>("ALL");
 
   const availableModes = ratingHistory.filter(
@@ -35,7 +40,7 @@ export function RatingHistoryPanel({ ratingHistory }: RatingHistoryPanelProps) {
   }
 
   const filteredHistory: RatingHistory = {
-    gameMode: selectedMode,
+    gameMode: selectedHistory.gameMode,
     points: filterRatingHistoryByTime(selectedHistory.points, timeRange),
   };
 
@@ -59,7 +64,7 @@ export function RatingHistoryPanel({ ratingHistory }: RatingHistoryPanelProps) {
               labelId="game-mode-label"
               value={selectedHistory.gameMode}
               label="Game Mode"
-              onChange={(event) => setSelectedMode(event.target.value)}
+              onChange={(event) => onModeChange(event.target.value)}
             >
               {availableModes.map((history) => (
                 <MenuItem key={history.gameMode} value={history.gameMode}>

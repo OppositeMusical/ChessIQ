@@ -1,7 +1,8 @@
 import { Button, Card, CardContent, Link, Stack, Typography } from "@mui/material"
 import { Link as RouterLink } from "react-router-dom"
 import type { LichessGame } from "../../types/comparison"
-import { Bookmark, BookmarkBorder } from "@mui/icons-material";
+import Bookmark from "@mui/icons-material/Bookmark";
+import BookmarkBorder from "@mui/icons-material/BookmarkBorder";
 import { useState } from "react";
 import { addBookmark, isBookmarked, removeBookmark, type GameToBookmark } from "../../services/bookmarkService";
 import { useAuth } from "../../hooks/useAuth";
