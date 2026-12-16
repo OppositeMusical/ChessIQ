@@ -251,6 +251,13 @@ Base URL: `https://lichess.org`. Consult the [API reference](https://lichess.org
 - Head-to-head shows Lichess's crosstable score (win = 1, draw = ½). The endpoint doesn't give separate win and draw counts.
 - Saved comparisons are stored per demo user under `chessiq:comparisons:<userId>`.
 
+### Openings and playing style (Epic 6)
+
+- `/players/:username/openings` analyses the player's last 100 standard games. One request (`moves=true&opening=true`) feeds the whole page, and is kept in memory until the page reloads.
+- `src/utils/openingStats.ts` does the calculations: opening usage and win rates split by color, how often the player moves to each square, and capture, castling and game length statistics.
+- Unfinished games, variants and games from custom positions are left out. Games whose moves can't be read still count towards opening results. The page says how many games were affected.
+- Opening variations are grouped by family, and a name describes both players' moves: the Sicilian Defense "As White" means playing against it.
+
 ## Authentication and storage
 
 The course permits simulated authentication. ChessIQ will maintain a demo login state with React Context and browser storage, redirect unauthenticated users from protected routes, and clear the session on logout.

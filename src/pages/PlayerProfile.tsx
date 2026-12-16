@@ -163,6 +163,13 @@ export function PlayerProfile() {
           >
             View all games
           </Button>
+          {/* Epic 6: openings, win rates, movement heatmap and playing style. */}
+          <Button
+            variant="outlined"
+            onClick={() => navigate(`/players/${username}/openings`)}
+          >
+            Openings and playing style
+          </Button>
           {gameCards}
         </Stack>
         <Grid>

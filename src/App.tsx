@@ -29,6 +29,7 @@ import GameFinder from "./pages/GameFinder";
 import { Dashboard } from "./pages/Dashboard";
 import { Favorites } from "./pages/Favorites";
 import { Leaderboards } from "./pages/leaderboards";
+import { Openings } from "./pages/Openings";
 
 export default function App() {
   return (
@@ -51,7 +52,7 @@ export default function App() {
         />
         <Route
           path="players/:username/openings"
-          element={<PlaceholderPage title="Openings" />}
+          element={<Openings />}
         />
         <Route
           path="leaderboards"
