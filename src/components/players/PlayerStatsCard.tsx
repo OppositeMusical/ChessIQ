@@ -188,6 +188,7 @@ function ResultRow({ label, value, percentage, color }: ResultRowProps) {
     </Stack>
   );
 }
+
 interface StreakStatProps {
   label: string;
   value: string | number;

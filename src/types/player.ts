@@ -164,7 +164,19 @@ export interface PlayerPerformance {
   };
 }
 
-// Player activity
+// Player Activity
+
+export interface ActivityScore extends GameResults {
+  rp?: {
+    before: number;
+    after: number;
+  };
+}
+
+export interface ActivityFollowers {
+  ids: string[];
+  nb?: number;
+}
 
 export interface PlayerActivity {
   interval: {
@@ -172,5 +184,13 @@ export interface PlayerActivity {
     end: number;
   };
 
-  games?: Record<string, GameResults>;
+  games?: Record<string, ActivityScore>;
+
+  puzzles?: {
+    score: ActivityScore;
+  };
+
+  follows?: {
+    in?: ActivityFollowers;
+  };
 }

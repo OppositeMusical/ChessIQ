@@ -12,6 +12,7 @@ import { Players } from "./Players";
 import { normalizeRatingHistory } from "../utils/ratingUtils";
 import { RatingHistoryPanel } from "../components/charts/RatingHistoryPanel";
 import { PlayerStatsCard } from "../components/players/PlayerStatsCard";
+import { RecentActivitiesCard } from "../components/players/RecentActivitiesCard";
 
 export function PlayerProfile() {
   const { username } = useParams();
@@ -126,6 +127,7 @@ export function PlayerProfile() {
               selectedMode={activeMode}
             />
           )}
+          <RecentActivitiesCard username={user.username} />
         </Stack>
         <Grid>
           <PlayerModeList user={user} />
