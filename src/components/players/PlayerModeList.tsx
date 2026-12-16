@@ -12,6 +12,8 @@ function PlayerModeList({ user }: PlayerModeListProps) {
       {CORE_GAMES.map((mode) => {
         const perf = user.perfs?.[mode];
         const games = perf?.games ?? 0;
+        const rank = perf?.rank ?? 0;
+
 
         return (
           <Card key={mode}>
@@ -30,12 +32,12 @@ function PlayerModeList({ user }: PlayerModeListProps) {
                       color: perf.prog > 0 ? "success.main" : "error.main",
                     }}
                   >
-                    {perf.prog > 0 ? ` +${perf.prog}` : ` ${perf.prog}`}
+                    {perf.prog > 0 ? ` +${perf.prog}` : perf.prog < 0 ? ` ${perf.prog}` : ""}
                   </Typography>
                 )}
               </Typography>
-              {perf && !perf.prov && (
-                <Typography variant="body2">Rank: {perf.rank}</Typography>
+              {rank > 0 && (
+                <Typography variant="body2">Rank: {rank}</Typography>
               )}
             </CardContent>
           </Card>
@@ -45,6 +47,7 @@ function PlayerModeList({ user }: PlayerModeListProps) {
       {PUZZLE_MODES.map((mode) => {
         const perf = user.perfs?.[mode];
         const runs = perf?.runs ?? 0;
+        if (!perf) return
 
         return (
           <Card key={mode}>
