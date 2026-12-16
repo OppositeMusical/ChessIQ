@@ -13,8 +13,8 @@ import {
     toHeadToHead,
 } from "../src/utils/comparisonStats";
 import type { PerfStat } from "../src/types/player";
-import type { LichessGame } from "../src/types/comparison";
 import { makeUser } from "./lichessMock";
+import { makeGame } from "./gameMock";
 
 const perf = (rating: number, games = 10, prov = false): PerfStat => ({ rating, games, rd: 50, prog: 0, prov });
 
@@ -142,19 +142,16 @@ describe("head-to-head (US-43)", () => {
 
 describe("summarizeGames (US-44)", () => {
     // Builds a game between "me" and "them". `opening` is the full Lichess opening name.
-    function game(color: "white" | "black", winner: "white" | "black" | undefined, status = "mate", opening?: string): LichessGame {
+    function game(color: "white" | "black", winner: "white" | "black" | undefined, status = "mate", opening?: string) {
         const me = { user: { id: "me", name: "Me" } };
         const them = { user: { id: "them", name: "Them" } };
-        return {
+        return makeGame({
             id: Math.random().toString(),
-            rated: true,
-            speed: "blitz",
-            perf: "blitz",
             status,
             winner,
             players: color === "white" ? { white: me, black: them } : { white: them, black: me },
             opening: opening ? { eco: "B90", name: opening, ply: 10 } : undefined,
-        };
+        });
     }
 
     it("counts results from the player's side as white and black", () => {
