@@ -47,6 +47,8 @@ function renderProfile(path = '/players/DrNykterstein') {
                 <Routes>
                     <Route path="/players" element={<PlayerProfile />} />
                     <Route path="/players/:username" element={<PlayerProfile />} />
+                    {/* Stand-in for the Epic 6 openings page, so tests can see the profile's button lead there. */}
+                    <Route path="/players/:username/openings" element={<h1>Openings page</h1>} />
                 </Routes>
             </AuthProvider>
         </MemoryRouter>,
@@ -97,6 +99,17 @@ describe('Player profile loading and data', () => {
         expect(screen.getByText('Games: 42 | Rating: 2400')).toBeTruthy();
         expect(screen.getByRole('heading', { name: 'STORM' })).toBeTruthy();
         expect(screen.getByText('Runs: 6 | Score: 35')).toBeTruthy();
+    });
+
+    it('opens the player\'s openings page from the profile (Epic 6)', async () => {
+        fetchPlayerData.mockResolvedValueOnce(profileData());
+        renderProfile();
+        await screen.findByRole('heading', { level: 1, name: 'DrNykterstein' });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Openings and playing style' }));
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Openings page' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { level: 1, name: 'DrNykterstein' })).toBeNull();
     });
 
     it('fetches the next username and shows loading during a route parameter change', async () => {

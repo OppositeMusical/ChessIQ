@@ -5,6 +5,7 @@
  * loads until the user clicks "Load recent games".
  */
 import { useState } from "react";
+import { Link as RouterLink } from "react-router-dom";
 import { Alert, Box, Button, Chip, CircularProgress, Grid, Paper, Stack, Typography } from "@mui/material";
 import { useAsync } from "../../hooks/useAsync";
 import { RECENT_GAMES_LIMIT, fetchRecentGamesForBoth } from "../../services/comparisonService";
@@ -127,6 +128,27 @@ function PlayerGameStats({ username, stats, shared }: PlayerGameStatsProps) {
                     )}
                 </>
             )}
+
+            {/*
+              Epic 6: this column only shows the top five openings, so link to the
+              player's full openings page (every opening, results by colour, the
+              heatmap and playing style). A link rather than embedding that page here,
+              because it downloads up to 100 more games per player and would use up
+              much more of Lichess's rate limit on every comparison.
+
+              Both columns have a link with the same visible text, so aria-label adds
+              the player's name for screen readers. It starts with the visible text,
+              so voice-control users can still say "click See full analysis".
+            */}
+            <Button
+                size="small"
+                component={RouterLink}
+                to={`/players/${encodeURIComponent(username)}/openings`}
+                aria-label={`See full analysis for ${username}`}
+                sx={{ mt: 2, px: 0 }}
+            >
+                See full analysis
+            </Button>
         </Paper>
     );
 }
