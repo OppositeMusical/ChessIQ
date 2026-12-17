@@ -1,17 +1,19 @@
 /**
- * Tests for the navbar's signed-in state and logout (US-36), and for routes
- * that are easiest to check through the whole app (the Epic 6 openings page).
+ * Tests for the navbar's signed-in state and logout (US-36), and for things that
+ * are easiest to check through the whole app: the Epic 6 openings route, and
+ * Epic 10's theme button, scrolling, home page and "Page not found" page.
  *
  * These render the real <App /> (every route, the layout and ProtectedRoute)
  * inside BrowserRouter rather than MemoryRouter. BrowserRouter uses jsdom's
  * real window.history, which reproduces how navigation and the route guard
  * interact during logout, and lets us test the browser's Back button.
  */
-import { describe, expect, it } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import App from "../src/App";
 import { AuthProvider } from "../src/context/AuthProvider";
+import { ColorModeProvider } from "../src/context/ColorModeProvider";
 import { getSession, register } from "../src/services/authService";
 import { mockLichess } from "./lichessMock";
 
@@ -21,7 +23,10 @@ function renderAppAt(path: string) {
   render(
     <BrowserRouter>
       <AuthProvider>
-        <App />
+        {/* The navbar's theme button (Epic 10, US-60) needs the color-mode context. */}
+        <ColorModeProvider>
+          <App />
+        </ColorModeProvider>
       </AuthProvider>
     </BrowserRouter>,
   );
@@ -29,7 +34,7 @@ function renderAppAt(path: string) {
 
 const logInLink = () => screen.queryByRole("link", { name: "Log in" });
 const logOutButton = () => screen.queryByRole("button", { name: "Log out" });
-// PlaceholderPage renders each page's title as an <h1>.
+// Every page renders its title as an <h1>.
 const pageHeading = (name: string | RegExp) =>
   screen.queryByRole("heading", { level: 1, name });
 
@@ -131,7 +136,9 @@ describe("Logging out (US-36)", () => {
     render(
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <ColorModeProvider>
+            <App />
+          </ColorModeProvider>
         </AuthProvider>
       </BrowserRouter>,
     );
@@ -159,5 +166,56 @@ describe("Openings route (Epic 6)", () => {
     // Not a protected page: anyone can look up a player, so no redirect to /login.
     expect(pageHeading("Log in")).toBeNull();
     expect(await screen.findByText(/no finished standard games/)).toBeTruthy();
+  });
+});
+
+describe("Navigation and user experience (Epic 10)", () => {
+  it("switches between light and dark themes from the navbar (US-60)", () => {
+    renderAppAt("/");
+
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
+    // The label now offers the way back, and the choice is saved for next time.
+    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeTruthy();
+    expect(localStorage.getItem("chessiq:colorMode")).toBe('"dark"');
+  });
+
+  it("scrolls to the top when moving to another page, without reloading (US-53)", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo");
+    mockLichess({ "/api/player": {} }); // The leaderboards page loads from Lichess.
+    renderAppAt("/");
+    scrollTo.mockClear();
+
+    fireEvent.click(screen.getAllByRole("link", { name: "Leaderboards" })[0]);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Leaderboards" })).toBeTruthy();
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
+  });
+
+  it("shows a home page that links to each main area (US-59)", () => {
+    renderAppAt("/");
+
+    expect(pageHeading("ChessIQ")).toBeTruthy();
+    expect(screen.queryByText("Coming soon.")).toBeNull();
+    const main = screen.getByRole("main");
+    for (const [name, href] of [["Players", "/players"], ["Leaderboards", "/leaderboards"], ["Compare", "/compare"], ["Dashboard", "/dashboard"]]) {
+      expect(within(main).getByRole("link", { name: new RegExp(`^${name}`) }).getAttribute("href")).toBe(href);
+    }
+  });
+
+  it("explains an unknown address and offers a way back (US-58)", () => {
+    renderAppAt("/no-such-page");
+
+    expect(pageHeading("Page not found")).toBeTruthy();
+    expect(screen.getByText(/There's no page at \/no-such-page/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Go to the home page" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Search for a player" }).getAttribute("href")).toBe("/players");
+  });
+
+  it("gives the Player Search page the same single <main> as every page (US-59)", () => {
+    renderAppAt("/players");
+
+    expect(pageHeading("Player Search")).toBeTruthy();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
   });
 });

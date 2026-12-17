@@ -6,6 +6,7 @@ import {
     validateUsername,
 } from '../src/services/playerService';
 import type { LichessUserResponse, LichessUserStatusResponse } from '../src/types/player';
+import { NetworkError, RateLimitError, rateLimitSecondsLeft } from '../src/services/apiClient';
 
 const user: LichessUserResponse = { id: 'hikaru', username: 'Hikaru', title: 'GM' };
 
@@ -94,19 +95,31 @@ describe('Lichess player requests', () => {
             );
         });
 
-        it.each([429, 500, 503])('reports an unsuccessful HTTP response (%s)', async (status) => {
+        // Epic 10 (US-56): these requests go through apiClient now, so failures are
+        // explained in plain words instead of "Failed to fetch player profile: 500".
+        it.each([500, 503])('explains that Lichess is having problems (%s)', async (status) => {
             fetchMock.mockResolvedValueOnce(new Response(null, { status }));
 
             await expect(fetchPlayerProfile('Hikaru')).rejects.toThrow(
-                `Failed to fetch player profile: ${status}`,
+                `Lichess is having problems right now (HTTP ${status}). Please try again in a few minutes.`,
             );
         });
 
-        it('propagates a network failure', async () => {
-            const error = new TypeError('Failed to fetch');
-            fetchMock.mockRejectedValueOnce(error);
+        it('explains a rate limit and how long to wait (429)', async () => {
+            fetchMock.mockResolvedValueOnce(new Response(null, { status: 429 }));
 
-            await expect(fetchPlayerProfile('Hikaru')).rejects.toBe(error);
+            await expect(fetchPlayerProfile('Hikaru')).rejects.toBeInstanceOf(RateLimitError);
+            expect(rateLimitSecondsLeft()).toBe(60);
+        });
+
+        it('explains a network failure instead of showing the browser\'s raw error', async () => {
+            fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+            await expect(fetchPlayerProfile('Hikaru')).rejects.toBeInstanceOf(NetworkError);
+            fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+            await expect(fetchPlayerProfile('Hikaru')).rejects.toThrow(
+                "Couldn't reach Lichess. Check your internet connection and try again.",
+            );
         });
 
         it('rejects malformed JSON instead of returning invalid profile data', async () => {
@@ -183,11 +196,10 @@ describe('Lichess player requests', () => {
             });
         });
 
-        it('propagates network failures', async () => {
-            const error = new TypeError('Status request failed');
-            fetchMock.mockRejectedValueOnce(error);
+        it('reports network failures as a NetworkError', async () => {
+            fetchMock.mockRejectedValueOnce(new TypeError('Status request failed'));
 
-            await expect(fetchPlayerStatus('Hikaru')).rejects.toBe(error);
+            await expect(fetchPlayerStatus('Hikaru')).rejects.toBeInstanceOf(NetworkError);
         });
 
         it('rejects malformed JSON from the status request', async () => {
@@ -229,12 +241,11 @@ describe('Lichess player requests', () => {
         });
 
         it('rejects the combined lookup if the status request fails', async () => {
-            const error = new TypeError('Status request failed');
             fetchMock
                 .mockResolvedValueOnce(jsonResponse(user))
-                .mockRejectedValueOnce(error);
+                .mockRejectedValueOnce(new TypeError('Status request failed'));
 
-            await expect(fetchFullPlayerData('Hikaru')).rejects.toBe(error);
+            await expect(fetchFullPlayerData('Hikaru')).rejects.toBeInstanceOf(NetworkError);
             expect(fetchMock).toHaveBeenCalledTimes(2);
         });
     });

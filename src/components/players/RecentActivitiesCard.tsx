@@ -2,7 +2,6 @@ import { Fragment } from "react";
 import { Link as RouterLink } from "react-router-dom";
 
 import {
-  Alert,
   Box,
   Card,
   CardContent,
@@ -24,6 +23,8 @@ import HistoryIcon from "@mui/icons-material/History";
 import { useAsync } from "../../hooks/useAsync";
 
 import { fetchPlayerActivity } from "../../services/playerService";
+
+import { ErrorState } from "../common/ErrorState";
 
 import type {
   ActivityScore,
@@ -77,7 +78,8 @@ export function RecentActivitiesCard({ username }: RecentActivitiesCardProps) {
         )}
 
         {activity.status === "error" && (
-          <Alert severity="error">{activity.error}</Alert>
+          // Epic 10 (US-57): "Try again", disabled while Lichess is rate-limiting us.
+          <ErrorState message={activity.error} onRetry={activity.reload} />
         )}
 
         {activity.status === "success" && activities.length === 0 && (

@@ -9,8 +9,17 @@
  *
  * On medium screens and up every link is shown in the bar. On smaller screens they
  * move into a menu opened by the ☰ button.
+ *
+ * Epic 10:
+ *  - US-60: a sun/moon button switches between the light and dark themes. It's in
+ *    the bar on every screen size (not hidden in the ☰ menu), next to the account
+ *    controls or the ☰ button.
+ *  - US-53: moving to another page scrolls back to the top. Client-side navigation
+ *    swaps the page without a reload, so the browser doesn't do this by itself:
+ *    following a link at the bottom of a long page used to open the next page
+ *    already scrolled down.
  */
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import {
     AppBar,
     Box,
@@ -26,8 +35,11 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import MenuIcon from "@mui/icons-material/Menu";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { useColorMode } from "../../hooks/useColorMode";
 
 // The main pages, in the order they appear in the navbar.
 const NAV_LINKS = [
@@ -44,6 +56,22 @@ export function AppLayout() {
     // session is null when logged out; otherwise it has the username to show.
     const { session, logout } = useAuth();
     const navigate = useNavigate();
+    const { mode, toggleColorMode } = useColorMode();
+
+    // US-53: back to the top whenever the page (the path) changes. Only the path:
+    // pages like Compare change the ?query as you use them, and that shouldn't jump.
+    const { pathname } = useLocation();
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [pathname]);
+
+    // US-60: the label says what clicking WILL do, so screen-reader users know.
+    const nextMode = mode === "dark" ? "light" : "dark";
+    const themeToggle = (
+        <IconButton color="inherit" onClick={toggleColorMode} aria-label={`Switch to ${nextMode} theme`}>
+            {mode === "dark" ? <LightModeIcon /> : <DarkModeIcon />}
+        </IconButton>
+    );
 
     // True below the "md" breakpoint (900px). Where matchMedia doesn't exist
     // (e.g. in tests) this is false, so the full desktop bar is shown.
@@ -98,6 +126,7 @@ export function AppLayout() {
                             <>
                                 {/* Pushes the ☰ button to the right edge. */}
                                 <Box sx={{ flexGrow: 1 }} />
+                                {themeToggle}
                                 <IconButton
                                     color="inherit"
                                     aria-label="Open navigation menu"
@@ -149,8 +178,9 @@ export function AppLayout() {
                                     </Button>
                                 ))}
 
-                                {/* flexGrow pushes the account controls to the right. */}
+                                {/* flexGrow pushes the theme button and account controls to the right. */}
                                 <Box sx={{ flexGrow: 1 }} />
+                                {themeToggle}
 
                                 {session ? (
                                     <>

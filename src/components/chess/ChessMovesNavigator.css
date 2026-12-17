@@ -1,4 +1,12 @@
+/* Phones and tablets: as wide as the board (see ChessBoardComponent.css). Epic 10, US-54. */
 .chess-navigator-moves-list {
-  width: 26vw;
+  width: calc(min(11vw, 64px) * 8);
   margin: 1vw;
+}
+
+/* Desktop: the original size. */
+@media (min-width: 900px) {
+  .chess-navigator-moves-list {
+    width: 26vw;
+  }
 }

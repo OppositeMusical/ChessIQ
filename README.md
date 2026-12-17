@@ -72,8 +72,9 @@ All items are planned. The [GitHub project backlog](https://github.com/users/Opp
 
 ### Shared user experience
 
-- [ ] Responsive navigation and layouts across desktop, tablet, and mobile.
-- [ ] Consistent loading, success, empty, and error states across all API-powered pages.
+- [x] Responsive navigation and layouts across desktop, tablet, and mobile.
+- [x] Consistent loading, success, empty, and error states across all API-powered pages.
+- [x] Light and dark themes.
 - [ ] Accessible controls, readable charts, form feedback, and keyboard navigation.
 
 ## Stretch goals
@@ -202,7 +203,7 @@ ChessIQ/
 
 | Route | Purpose | Access |
 | --- | --- | --- |
-| `/` | Landing page | Public |
+| `/` | Home page, with a link to each main area | Public |
 | `/login` | Demo login | Public |
 | `/players` | Player search | Public |
 | `/players/:username` | Player profile and analytics | Public |
@@ -213,6 +214,7 @@ ChessIQ/
 | `/compare?p1=&p2=` | Player comparison; the URL is the shareable report | Public (saving needs login) |
 | `/dashboard` | Personal dashboard | Protected |
 | `/favorites` | Saved players and games | Protected |
+| any other address | "Page not found", with links home and to player search | Public |
 
 ## Lichess API integration
 
@@ -257,6 +259,15 @@ Base URL: `https://lichess.org`. Consult the [API reference](https://lichess.org
 - `src/utils/openingStats.ts` does the calculations: opening usage and win rates split by color, how often the player moves to each square, and capture, castling and game length statistics.
 - Unfinished games, variants and games from custom positions are left out. Games whose moves can't be read still count towards opening results. The page says how many games were affected.
 - Opening variations are grouped by family, and a name describes both players' moves: the Sicilian Defense "As White" means playing against it.
+
+### Navigation and user experience (Epic 10)
+
+- **Every Lichess request goes through `apiClient`**, including the profile, status, rating history and single-game requests that used to call `fetch` directly. So they all wait their turn, respect the 60-second block after an HTTP 429, and explain failures the same way: no connection, Lichess having problems (HTTP 5xx), or a rate limit with the wait time.
+- **Shared states** in `src/components/common/`: `LoadingState` (spinner and message, announced to screen readers), `ErrorState` (message and **Try again**) and `EmptyState` (why there's nothing to show, and a next step where useful). Use them on new pages, so every page behaves the same way.
+- **Try again**: `useAsync` returns `reload()`. `ErrorState` keeps its button disabled with a countdown while Lichess is rate-limiting, because an earlier retry would only fail again.
+- **Theme**: the sun/moon button in the navbar switches between light and dark. The choice is saved per browser as `chessiq:colorMode`; until the user picks one, the app follows the device's setting. `src/theme.ts` defines both themes, and `ColorModeProvider` applies them. Use theme colors (`text.secondary`, `background.paper`) rather than fixed ones, so new components work in both.
+- **Navigation**: links never reload the page, and moving to another page scrolls back to the top. Every page is inside AppLayout's single `<main>`, so pages must not add their own.
+- **Small screens**: the navbar collapses into a ☰ menu below 900px, and the game list, board and filter bar resize for phones.
 
 ## Authentication and storage
 

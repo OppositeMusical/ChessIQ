@@ -2,13 +2,14 @@
  * RatingHistorySection: loads both rating histories and shows them on one chart (US-42).
  */
 import { useState } from "react";
-import { Alert, Box, CircularProgress, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { Box, CircularProgress, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useAsync } from "../../hooks/useAsync";
 import { fetchRatingHistories } from "../../services/comparisonService";
 import { formatMode, latestRatings, mergeRatingHistories, sharedSeriesNames } from "../../utils/comparisonStats";
 import { RatingHistoryChart } from "../charts/RatingHistoryChart";
 import type { LichessUserResponse } from "../../types/player";
 import type { RatingHistorySeries } from "../../types/comparison";
+import { ErrorState } from "../common/ErrorState";
 
 interface RatingHistorySectionProps {
     a: LichessUserResponse;
@@ -24,7 +25,7 @@ export function RatingHistorySection({ a, b }: RatingHistorySectionProps) {
     if (histories.status === "loading" || histories.status === "idle") {
         content = <CircularProgress size={24} aria-label="Loading rating history" />;
     } else if (histories.status === "error") {
-        content = <Alert severity="error">{histories.error}</Alert>;
+        content = <ErrorState message={histories.error} onRetry={histories.reload} />;
     } else {
         const [historyA, historyB] = histories.data;
         const names = sharedSeriesNames(historyA, historyB);

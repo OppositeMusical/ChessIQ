@@ -1,31 +1,45 @@
 import { Box, Button, Grid, InputBase, MenuItem, Paper, Select, Stack, Typography } from "@mui/material"
-import type { LichessGame } from "../types/comparison";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { fetchRecentGames } from "../services/comparisonService";
 import { Link as RouterLink, useParams } from "react-router-dom";
 import GameCard from "../components/chess/GameCard";
+import { useAsync } from "../hooks/useAsync";
+import { LoadingState } from "../components/common/LoadingState";
+import { ErrorState } from "../components/common/ErrorState";
+import { EmptyState } from "../components/common/EmptyState";
 
+type ResultFilter = "Any game result" | "victory" | "defeat";
+
+/**
+ * GameFinder: a player's last 100 games, filtered by opponent and result
+ * (/players/:username/games).
+ *
+ * Epic 10 changes:
+ *  - US-55/56/57: loading message, and an error with "Try again", instead of a
+ *    page that stayed blank whether the games were loading or had failed.
+ *  - US-58: says when the player has no games, or when no game matches the filters
+ *    (with a "Clear filters" button), instead of an empty space.
+ *  - US-54: the filter bar and game cards use the full width on phones.
+ */
 function GameFinder() {
-  let [games, setGames] = useState<LichessGame[]>([]);
   let [opponentUsername, setOpponentUsername] = useState<string>("");
-  let [gameStatusFilter, setGameStatusFilter] = useState<"Any game result" | "victory" | "defeat">("Any game result");
+  let [gameStatusFilter, setGameStatusFilter] = useState<ResultFilter>("Any game result");
 
   const opponentFilterRef = useRef<HTMLInputElement>(null);
   const gameStatusRef = useRef<HTMLSelectElement>(null);
   const { username } = useParams() as { username: string };
 
-  useEffect(() => {
-    fetchRecentGames(username, 100)
-      .then(games => {
-        setGames(games);
-      })
-  }, []);
+  // Keyed by username, so moving to another player's games loads theirs.
+  const games = useAsync(`finder|${username}`, () => fetchRecentGames(username, 100));
+  const allGames = games.status === "success" ? games.data : [];
 
-  let gameCards = games.filter(game => {
-    const re = new RegExp(`.*${opponentUsername.toUpperCase()}.*`);
+  // The opponent filter is a plain "contains" check. It used to build a RegExp from
+  // the typed text, which threw an error on characters like "(" or "?".
+  const opponentQuery = opponentUsername.toUpperCase();
+  const matchingGames = allGames.filter(game => {
     let whiteUsername = game.players.white.user?.name.toUpperCase();
     let blackUsername = game.players.black.user?.name.toUpperCase();
-    return (re.test(whiteUsername || "") && whiteUsername !== username.toUpperCase()) || (re.test(blackUsername || "") && blackUsername !== username.toUpperCase());
+    return ((whiteUsername || "").includes(opponentQuery) && whiteUsername !== username.toUpperCase()) || ((blackUsername || "").includes(opponentQuery) && blackUsername !== username.toUpperCase());
   })
     .filter(game => {
       let isWhite = game.players.white.user?.name === username;
@@ -35,10 +49,13 @@ function GameFinder() {
       if (gameStatusFilter == "victory") { return isWinner; }
       if (gameStatusFilter == "defeat") { return !isWinner; }
       return true;
-    })
-    .map(game => {
+    });
+
+  let gameCards = matchingGames.map(game => {
       return (
-        <Grid size={{ xs: 2, sm: 4, md: 4 }} key={game.id}>
+        // One card a row on phones, two on tablets, three on desktop (US-54).
+        // It used to be 2 of 12 columns on phones, far too narrow to read.
+        <Grid size={{ xs: 12, sm: 6, md: 4 }} key={game.id}>
           <GameCard game={game} player={username} />
         </Grid>
       )
@@ -48,9 +65,46 @@ function GameFinder() {
     e.preventDefault();
   }
 
+  const clearFilters = () => {
+    setOpponentUsername("");
+    setGameStatusFilter("Any game result");
+  }
+
+  let results;
+  if (games.status === "error") {
+    results = <ErrorState message={games.error} onRetry={games.reload} />;
+  } else if (games.status !== "success") {
+    results = <LoadingState message={`Loading ${username}'s recent games...`} />;
+  } else if (allGames.length === 0) {
+    results = (
+      <EmptyState
+        title="No games yet"
+        message={`Lichess has no recent games for ${username}.`}
+      />
+    );
+  } else if (gameCards.length === 0) {
+    results = (
+      <EmptyState
+        title="No games match these filters"
+        message={`None of ${username}'s last ${allGames.length} games match.`}
+        action={<Button variant="outlined" onClick={clearFilters}>Clear filters</Button>}
+      />
+    );
+  } else {
+    results = (
+      <Grid container spacing={0} sx={{ justifyContent: "center" }} columns={12}>
+        {gameCards}
+      </Grid>
+    );
+  }
+
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <Typography variant="h1" sx={{ textAlign: "center", margin: "1%" }}>
+      {/* Smaller on phones so long usernames fit (US-54). */}
+      <Typography
+        variant="h1"
+        sx={{ textAlign: "center", margin: "1%", overflowWrap: "anywhere", fontSize: { xs: "3rem", md: "6rem" } }}
+      >
         {username}
       </Typography>
       {/*
@@ -75,7 +129,8 @@ function GameFinder() {
             p: "2px 4px",
             display: "flex",
             alignItems: "center",
-            width: "50%",
+            // Full width on phones, half on larger screens (US-54).
+            width: { xs: "100%", md: "50%" },
             boxSizing: "border-box",
           }}
           onSubmit={handleSubmit}
@@ -94,7 +149,7 @@ function GameFinder() {
             ref={gameStatusRef}
             value={gameStatusFilter}
             onChange={e => setGameStatusFilter(e.target.value)}
-            sx={{ width: "30%", textAlign: "center" }}
+            sx={{ width: { xs: "45%", sm: "30%" }, textAlign: "center" }}
           >
             <MenuItem value={"Any game result"}>Any game result</MenuItem>
             <MenuItem value={"victory"}>Victories</MenuItem>
@@ -103,9 +158,7 @@ function GameFinder() {
         </Paper>
       </Stack>
       <br />
-      <Grid container spacing={0} sx={{ justifyContent: "center" }} columns={12}>
-        {gameCards}
-      </Grid>
+      {results}
     </Box >
   )
 }

@@ -2,7 +2,7 @@
  * Tests for the Compare page (Epic 8).
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "../src/context/AuthProvider";
 import { Compare } from "../src/pages/Compare";
@@ -112,7 +112,9 @@ describe("Searching for two players (US-40)", () => {
         mockLichess({ "/api/user/magnus": makeUser("Magnus") });
         renderCompare("/compare?p1=magnus&p2=nobody123");
 
-        expect((await screen.findByRole("alert")).textContent).toBe('Player "nobody123" was not found on Lichess.');
+        // The alert also holds the "Try again" button (Epic 10), so check the message itself.
+        const alert = await screen.findByRole("alert");
+        expect(within(alert).getByText('Player "nobody123" was not found on Lichess.')).toBeTruthy();
     });
 
     it("ignores invalid usernames typed into the URL", () => {

@@ -9,8 +9,11 @@
  * analyses them once, and passes the same clean list to each section. Everything on
  * the page therefore describes exactly the same games.
  */
-import { useMemo, useState } from "react";
-import { Alert, Box, Button, CircularProgress, Link as MuiLink, Stack, Typography } from "@mui/material";
+import { useMemo } from "react";
+import { Box, Link as MuiLink, Stack, Typography } from "@mui/material";
+import { LoadingState } from "../components/common/LoadingState";
+import { ErrorState } from "../components/common/ErrorState";
+import { EmptyState } from "../components/common/EmptyState";
 import { Link, useParams } from "react-router-dom";
 import { useAsync } from "../hooks/useAsync";
 import { ANALYSIS_GAMES_LIMIT, fetchGamesForAnalysis } from "../services/openingService";
@@ -22,9 +25,7 @@ import type { LichessGame } from "../types/comparison";
 
 export function Openings() {
     const { username = "" } = useParams();
-    // Part of the key below, so "Try again" makes useAsync load again.
-    const [attempt, setAttempt] = useState(0);
-    const games = useAsync(`openings|${username}|${attempt}`, () => fetchGamesForAnalysis(username));
+    const games = useAsync(`openings|${username}`, () => fetchGamesForAnalysis(username));
 
     return (
         // No <main> here: AppLayout provides it.
@@ -37,20 +38,14 @@ export function Openings() {
             </MuiLink>
 
             <Box sx={{ mt: 3 }}>
+                {/* Epic 10: the shared loading and error states. "Try again" (useAsync's
+                    reload) stays disabled while Lichess is rate-limiting us. */}
                 {games.status === "error" ? (
-                    <Alert
-                        severity="error"
-                        action={<Button color="inherit" size="small" onClick={() => setAttempt(attempt + 1)}>Try again</Button>}
-                    >
-                        {games.error}
-                    </Alert>
+                    <ErrorState message={games.error} onRetry={games.reload} />
                 ) : games.status === "success" ? (
                     <OpeningResults games={games.data} username={username} />
                 ) : (
-                    <Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
-                        <CircularProgress size={24} aria-hidden="true" />
-                        <Typography>Loading up to {ANALYSIS_GAMES_LIMIT} games. This can take a few seconds...</Typography>
-                    </Stack>
+                    <LoadingState message={`Loading up to ${ANALYSIS_GAMES_LIMIT} games. This can take a few seconds...`} />
                 )}
             </Box>
         </Box>
@@ -63,7 +58,12 @@ function OpeningResults({ games, username }: { games: LichessGame[]; username: s
     const sample = useMemo(() => analyseGames(games, username), [games, username]);
 
     if (sample.games.length === 0) {
-        return <Typography color="text.secondary">{username} has no finished standard games to analyse.</Typography>;
+        return (
+            <EmptyState
+                title="No games to analyse"
+                message={`${username} has no finished standard games to analyse.`}
+            />
+        );
     }
 
     return (

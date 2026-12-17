@@ -5,11 +5,12 @@
  * Lichess only gives the total score (win = 1, draw = ½), not separate win and
  * draw counts, so it's shown as a score: "12½ – 7½ over 20 games".
  */
-import { Alert, Box, CircularProgress, LinearProgress, Paper, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress, LinearProgress, Paper, Stack, Typography } from "@mui/material";
 import { useAsync } from "../../hooks/useAsync";
 import { fetchCrosstable } from "../../services/comparisonService";
 import { formatScore, toHeadToHead } from "../../utils/comparisonStats";
 import type { LichessUserResponse } from "../../types/player";
+import { ErrorState } from "../common/ErrorState";
 
 interface HeadToHeadSectionProps {
     a: LichessUserResponse;
@@ -23,7 +24,7 @@ export function HeadToHeadSection({ a, b }: HeadToHeadSectionProps) {
     if (crosstable.status === "loading" || crosstable.status === "idle") {
         content = <CircularProgress size={24} aria-label="Loading head-to-head results" />;
     } else if (crosstable.status === "error") {
-        content = <Alert severity="error">{crosstable.error}</Alert>;
+        content = <ErrorState message={crosstable.error} onRetry={crosstable.reload} />;
     } else {
         const result = toHeadToHead(crosstable.data, a.id, b.id);
 

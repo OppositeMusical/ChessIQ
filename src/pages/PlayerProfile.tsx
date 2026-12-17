@@ -17,6 +17,7 @@ import GameCard from "../components/chess/GameCard";
 import { FavoriteButton } from "../components/dashboard/FavoriteButton";
 import { PlayerStatsCard } from "../components/players/PlayerStatsCard";
 import { RecentActivitiesCard } from "../components/players/RecentActivitiesCard";
+import { LoadingState } from "../components/common/LoadingState";
 
 export function PlayerProfile() {
   let navigate = useNavigate();
@@ -34,6 +35,8 @@ export function PlayerProfile() {
   // Games
   const [games, setGames] = useState<LichessGame[]>([]);
   const [gamesError, setGamesError] = useState<string | null>(null);
+  // Epic 10 (US-55): the recent games used to appear with no sign they were coming.
+  const [gamesLoading, setGamesLoading] = useState(true);
 
   const [selectedMode, setSelectedMode] = useState<string>("Blitz");
 
@@ -47,6 +50,7 @@ export function PlayerProfile() {
 
     // Clear the last player's games error, now that it's shown on the page.
     setGamesError(null);
+    setGamesLoading(true);
 
     if (!username) {
       setError("Username is missing.");
@@ -86,7 +90,8 @@ export function PlayerProfile() {
       })
       .catch((err) => {
         setGamesError(err.message || "Failed to load games.");
-      });
+      })
+      .finally(() => setGamesLoading(false));
   }, [username]);
 
   if (loading) {
@@ -175,7 +180,13 @@ export function PlayerProfile() {
           </Button>
           {/* gamesError was stored but never shown, so a failed download just
               looked like a player with no games. Show it like the rating error. */}
-          {gamesError ? <Alert severity="error">{gamesError}</Alert> : gameCards}
+          {gamesLoading ? (
+            <LoadingState message="Loading recent games..." />
+          ) : gamesError ? (
+            <Alert severity="error">{gamesError}</Alert>
+          ) : (
+            gameCards
+          )}
         </Stack>
         <Grid>
           <PlayerModeList user={user} />

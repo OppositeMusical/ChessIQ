@@ -5,7 +5,7 @@
  * React starts it fresh (with fresh state) whenever the players change.
  */
 import { useState } from "react";
-import { Alert, Box, CircularProgress, Link as MuiLink, Stack, Typography } from "@mui/material";
+import { Box, CircularProgress, Link as MuiLink, Stack, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { useAsync } from "../../hooks/useAsync";
 import { RatingComparisonTable } from "./RatingComparisonTable";
@@ -16,6 +16,7 @@ import { SaveComparisonButton } from "./SaveComparisonButton";
 import { ShareComparisonActions } from "./ShareComparisonActions";
 import { fetchComparisonProfiles } from "../../services/comparisonService";
 import type { LichessUserResponse } from "../../types/player";
+import { ErrorState } from "../common/ErrorState";
 
 interface ComparisonResultsProps {
     playerA: string;
@@ -38,7 +39,7 @@ export function ComparisonResults({ playerA, playerB }: ComparisonResultsProps) 
     }
 
     if (profiles.status === "error") {
-        return <Alert severity="error">{profiles.error}</Alert>;
+        return <ErrorState message={profiles.error} onRetry={profiles.reload} />;
     }
 
     const [a, b] = profiles.data;

@@ -9,10 +9,14 @@
  *
  * If the key changes before the old request finishes, the old result is ignored,
  * so a slow response can never replace newer data.
+ *
+ * Epic 10 (US-57): the result also has `reload()`, for "Try again" buttons. It runs
+ * `load` again with the same key. Failed requests aren't cached by apiClient, so
+ * a retry really asks Lichess again.
  */
 
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type AsyncState<T> =
     | {status: "idle"}
@@ -20,7 +24,19 @@ export type AsyncState<T> =
     | { status: "error"; error: string }
     | { status: "success"; data: T };
 
-export function useAsync<T>(key: string | null, load: () => Promise<T>): AsyncState<T> {
+/** An AsyncState plus a way to load it again. */
+export type AsyncResult<T> = AsyncState<T> & { reload: () => void };
+
+export function useAsync<T>(key: string | null, load: () => Promise<T>): AsyncResult<T> {
+    // Bumped by reload(). It's part of the internal key, so changing it reruns the
+    // effect below and shows "loading" again, exactly as if the key had changed.
+    const [attempt, setAttempt] = useState(0);
+    const reload = useCallback(() => setAttempt((n) => n + 1), []);
+    const state = useAsyncState(key === null ? null : `${key}#${attempt}`, load);
+    return { ...state, reload };
+}
+
+function useAsyncState<T>(key: string | null, load: () => Promise<T>): AsyncState<T> {
     // The finished result, tagged with the key it belongs to.
     const [result, setResult] = useState<{ key: string; state: AsyncState<T> } | null>(null);
 
