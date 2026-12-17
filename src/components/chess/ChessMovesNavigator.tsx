@@ -1,6 +1,6 @@
 import './ChessMovesNavigator.css'
 import type { GameState } from "../../pages/GameViewer"
-import { Button, ButtonGroup, Divider, Grid, Slider } from '@mui/material';
+import { Button, ButtonGroup, Grid, Slider } from '@mui/material';
 
 function ChessMovesNavigator({ state, setGameState }: { state: GameState, setGameState: (newState: GameState) => void }) {
   function navigateToMove(index: number) {
