@@ -3,17 +3,35 @@
   src: url("../../assets/CHEQ_TT.TTF")
 }
 
+/*
+ * Board size (Epic 10, US-54). --square is the width of one square.
+ *
+ * Phones and tablets: the board fills most of the screen width (11vw a square,
+ * so 88vw for the board), up to 64px a square so it doesn't get huge on a tablet.
+ * Before, it was always 28vw wide, only about 110px on a phone.
+ *
+ * Desktop (900px and up, MUI's "md" breakpoint): exactly the original size.
+ */
 .chessboard {
+  --square: min(11vw, 64px);
   color: #888;
   font-family: "Chess";
-  font-size: 325%;
+  /* The piece glyphs are drawn about as big as the square (as on desktop). */
+  font-size: calc(var(--square) * 1.05);
   outline: 5px solid black;
   display: grid;
-  width: 28vw;
-  height: 28vw;
-  grid-template-rows: repeat(8, 3.5vw);
-  grid-template-columns: repeat(8, 3.5vw);
+  width: calc(var(--square) * 8);
+  height: calc(var(--square) * 8);
+  grid-template-rows: repeat(8, var(--square));
+  grid-template-columns: repeat(8, var(--square));
   transition: rotate 0.65s;
+}
+
+@media (min-width: 900px) {
+  .chessboard {
+    --square: 3.5vw;
+    font-size: 325%;
+  }
 }
 
 

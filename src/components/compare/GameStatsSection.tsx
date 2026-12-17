@@ -6,12 +6,13 @@
  */
 import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { Alert, Box, Button, Chip, CircularProgress, Grid, Paper, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, CircularProgress, Grid, Paper, Stack, Typography } from "@mui/material";
 import { useAsync } from "../../hooks/useAsync";
 import { RECENT_GAMES_LIMIT, fetchRecentGamesForBoth } from "../../services/comparisonService";
 import { formatPercent, summarizeGames } from "../../utils/comparisonStats";
 import type { GameStats } from "../../types/comparison";
 import type { LichessUserResponse } from "../../types/player";
+import { ErrorState } from "../common/ErrorState";
 
 interface GameStatsSectionProps {
     a: LichessUserResponse;
@@ -43,7 +44,7 @@ export function GameStatsSection({ a, b }: GameStatsSectionProps) {
             </Stack>
         );
     } else if (games.status === "error") {
-        content = <Alert severity="error">{games.error}</Alert>;
+        content = <ErrorState message={games.error} onRetry={games.reload} />;
     } else {
         const statsA = summarizeGames(games.data[0], a.id);
         const statsB = summarizeGames(games.data[1], b.id);

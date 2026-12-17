@@ -16,6 +16,8 @@ import { fetchLeaderboards } from "../services/leaderboardService";
 import { LeaderboardCard } from
   "../components/leaderboards/LeaderboardCard";
 
+import { ErrorState } from "../components/common/ErrorState";
+
 export function Leaderboards() {
   const leaderboards = useAsync(
     "leaderboards",
@@ -75,10 +77,12 @@ export function Leaderboards() {
 
       {/* Error state */}
 
+      {/* Epic 10 (US-57): "Try again", disabled while Lichess is rate-limiting us. */}
       {leaderboards.status === "error" && (
-        <Alert severity="error">
-          {leaderboards.error}
-        </Alert>
+        <ErrorState
+          message={leaderboards.error}
+          onRetry={leaderboards.reload}
+        />
       )}
 
       {/* Empty state */}

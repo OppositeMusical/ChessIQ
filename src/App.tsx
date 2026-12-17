@@ -12,12 +12,13 @@
  * ":username" and ":gameId" are URL parameters: a page reads them with
  * useParams(), e.g. /players/magnus → { username: 'magnus' }.
  *
- * Pages that haven't been built yet use PlaceholderPage. Replace them with real
- * page components as each feature is built.
+ * Every route now has a real page. The last placeholders, the home page and "Page
+ * not found", were replaced in Epic 10, so PlaceholderPage has been removed.
  */
 import { Route, Routes } from "react-router-dom";
 import { AppLayout } from "./components/layout/AppLayout";
-import { PlaceholderPage } from "./components/common/PlaceholderPage";
+import { Home } from "./pages/Home";
+import { NotFound } from "./pages/NotFound";
 import { Login } from "./pages/Login";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { Register } from "./pages/Register";
@@ -37,7 +38,7 @@ export default function App() {
       {/* A route with only an `element` (no path) is a "layout route": it wraps its children. */}
       <Route element={<AppLayout />}>
         {/* `index` = the page shown at exactly "/". */}
-        <Route index element={<PlaceholderPage title="ChessIQ" />} />
+        <Route index element={<Home />} />
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
 
@@ -74,7 +75,7 @@ export default function App() {
         </Route>
 
         {/* "*" matches any URL not matched above. */}
-        <Route path="*" element={<PlaceholderPage title="Page not found" />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

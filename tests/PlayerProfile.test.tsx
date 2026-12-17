@@ -180,6 +180,17 @@ describe('Player profile failures and recovery', () => {
         expect(screen.queryByText(/Loading profile/)).toBeNull();
     });
 
+    it('shows a loading message while the recent games download (Epic 10, US-55)', async () => {
+        let finish!: (games: []) => void;
+        fetchPlayerData.mockResolvedValueOnce(profileData());
+        vi.mocked(fetchRecentGames).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
+        renderProfile();
+
+        expect(await screen.findByText('Loading recent games...')).toBeTruthy();
+        await act(async () => finish([]));
+        expect(screen.queryByText('Loading recent games...')).toBeNull();
+    });
+
     it('shows an error when the recent games fail to load', async () => {
         fetchPlayerData.mockResolvedValueOnce(profileData());
         vi.mocked(fetchRecentGames).mockRejectedValueOnce(new Error("Couldn't load DrNykterstein's games (HTTP 429)."));

@@ -14,6 +14,7 @@ import { useAsync } from "../../hooks/useAsync";
 import { fetchPlayerPerformance } from "../../services/playerService";
 import { getPerformanceMode } from "../../utils/playerStatsUtils";
 import { GameResultPieChart } from "../charts/GameResultPieChart";
+import { ErrorState } from "../common/ErrorState";
 
 interface PlayerStatsCardProps {
   username: string;
@@ -43,7 +44,7 @@ export function PlayerStatsCard({
   }
 
   if (performance.status === "error") {
-    return <Alert severity="error">{performance.error}</Alert>;
+    return <ErrorState message={performance.error} onRetry={performance.reload} />;
   }
 
   const stats = performance.data.stat;

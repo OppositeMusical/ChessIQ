@@ -7,9 +7,15 @@ import type {
   PlayerStatus,
   RatingHistoryRaw,
 } from "../types/player";
-import { lichessJson } from "./apiClient";
+import { describeHttpError, lichessFetch, lichessJson } from "./apiClient";
 
-const LICHESS_BASE_URL = "https://lichess.org";
+// Epic 10 (US-56, US-57): the profile, status and rating-history requests used to
+// call fetch() directly, so they skipped apiClient's one-at-a-time queue and its
+// rate-limit handling, and showed raw errors like "Failed to fetch player profile: 500".
+// They now go through lichessFetch, which adds the queue, the 429 wait and a clear
+// "couldn't reach Lichess" message. They use lichessFetch rather than lichessJson
+// because lichessJson caches for the whole session, and a player's online status
+// and ratings change while you browse; these should be fresh on every visit.
 
 export function validateUsername(raw: string): string | null {
   const trimmed = raw.trim();
@@ -27,17 +33,16 @@ export async function fetchPlayerProfile(
   username: string,
 ): Promise<LichessUserResponse> {
   const trimmedUser = encodeURIComponent(username.trim());
-  const url = `${LICHESS_BASE_URL}/api/user/${trimmedUser}?trophies=true&profile=true&rank=true&fideId=false`;
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-  });
+  const response = await lichessFetch(
+    `/api/user/${trimmedUser}?trophies=true&profile=true&rank=true&fideId=false`,
+  );
 
   if (response.status === 404) {
     throw new Error(`Player "${trimmedUser}" was not found on Lichess`);
   }
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch player profile: ${response.status}`);
+    throw new Error(describeHttpError(response.status));
   }
 
   return response.json();
@@ -47,10 +52,9 @@ export async function fetchPlayerStatus(
   username: string,
 ): Promise<PlayerStatus> {
   const trimmedUser = encodeURIComponent(username.trim());
-  const url = `${LICHESS_BASE_URL}/api/users/status?ids=${trimmedUser}&withSignal=true&withGameIds=true&withGameMetas=true`;
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-  });
+  const response = await lichessFetch(
+    `/api/users/status?ids=${trimmedUser}&withSignal=true&withGameIds=true&withGameMetas=true`,
+  );
 
   const list: LichessUserStatusResponse[] = await response.json();
   const entry = list[0];
@@ -77,22 +81,12 @@ export async function fetchRatingHistory(
   username: string,
 ): Promise<RatingHistoryRaw[]> {
   const trimmedUser = encodeURIComponent(username.trim());
-  const url = `${LICHESS_BASE_URL}/api/user/${trimmedUser}/rating-history`;
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-    },
-  });
+  const response = await lichessFetch(`/api/user/${trimmedUser}/rating-history`);
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch rating history: ${response.status}`);
+    throw new Error(describeHttpError(response.status));
   }
-  const data: RatingHistoryRaw[] = await response.json();
-
-  console.log("Rating history:", data);
-  console.log(response);
-
-  return data;
+  return (await response.json()) as RatingHistoryRaw[];
 }
 
 // Player performance

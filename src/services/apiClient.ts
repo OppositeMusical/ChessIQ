@@ -35,6 +35,39 @@ export class NotFoundError extends Error {
     }
 }
 
+/**
+ * Thrown when the request never reached Lichess: the user is offline, or the
+ * connection dropped. Epic 10 (US-56): without this, users saw the browser's
+ * own text ("Failed to fetch"), which doesn't say what went wrong or what to do.
+ */
+export class NetworkError extends Error {
+    constructor() {
+        super("Couldn't reach Lichess. Check your internet connection and try again.");
+        this.name = "NetworkError";
+    }
+}
+
+/**
+ * A user-facing message for an HTTP error status (US-56). Services that read
+ * responses themselves (e.g. game downloads) use this too, so every page
+ * explains the same failure in the same words.
+ */
+export function describeHttpError(status: number): string {
+    if (status >= 500) {
+        return `Lichess is having problems right now (HTTP ${status}). Please try again in a few minutes.`;
+    }
+    return `Lichess request failed (HTTP ${status}).`;
+}
+
+/**
+ * Seconds until requests are allowed again after a 429, or 0 if they're allowed now.
+ * Epic 10 (US-57): "Try again" buttons read this so they stay disabled, with a
+ * countdown, until Lichess's minute is up. Retrying sooner would only fail again.
+ */
+export function rateLimitSecondsLeft(): number {
+    return Math.max(0, Math.ceil((blockedUntil - Date.now()) / 1000));
+}
+
 // The end of the queue. Each new request waits for this promise, then becomes the new end.
 let queue: Promise<unknown> = Promise.resolve();
 // Time (in ms since 1970) until which we must not send requests. 0 = not blocked.
@@ -54,9 +87,16 @@ Promise<Response> {
             throw new RateLimitError(Math.ceil(waitMs / 1000));
         }
 
-        const response = await fetch(`${LICHESS_BASE_URL}${path}`, {
-            headers: {Accept: accept},
-        });
+        let response: Response;
+        try {
+            response = await fetch(`${LICHESS_BASE_URL}${path}`, {
+                headers: {Accept: accept},
+            });
+        } catch {
+            // fetch only rejects when no response arrived at all (offline, DNS,
+            // connection reset). HTTP errors such as 500 still resolve normally.
+            throw new NetworkError();
+        }
 
         if(response.status === 429) {
             blockedUntil = Date.now() + RATE_LIMIT_WAIT_MS;
@@ -82,7 +122,7 @@ export async function lichessJson<T>(path: string): Promise<T> {
         throw new NotFoundError();
     }
     if(!response.ok){
-        throw new Error(`Lichess request failed (HTTP ${response.status}).`);
+        throw new Error(describeHttpError(response.status));
     }
     const data = (await response.json()) as T;
     cache.set(path, data);

@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     LICHESS_BASE_URL,
+    NetworkError,
     NotFoundError,
     RateLimitError,
     lichessFetch,
     lichessJson,
+    rateLimitSecondsLeft,
 } from "../src/services/apiClient";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -58,8 +60,24 @@ describe("lichessFetch", () => {
         fetchMock.mockRejectedValueOnce(new Error("network down"));
         fetchMock.mockResolvedValueOnce(jsonResponse({}));
 
-        await expect(lichessFetch("/first")).rejects.toThrow("network down");
+        // Epic 10 (US-56): a request that never reached Lichess is explained in
+        // plain words, instead of passing on the browser's own error text.
+        await expect(lichessFetch("/first")).rejects.toBeInstanceOf(NetworkError);
         await expect(lichessFetch("/second")).resolves.toBeInstanceOf(Response);
+    });
+
+    it("explains a Lichess server error in plain words (Epic 10, US-56)", async () => {
+        fetchMock.mockResolvedValueOnce(new Response("", { status: 503 }));
+        await expect(lichessJson("/api/player")).rejects.toThrow(
+            "Lichess is having problems right now (HTTP 503). Please try again in a few minutes.",
+        );
+    });
+
+    it("reports how long the rate limit has left (Epic 10, US-57)", async () => {
+        expect(rateLimitSecondsLeft()).toBe(0);
+        fetchMock.mockResolvedValueOnce(new Response("", { status: 429 }));
+        await expect(lichessFetch("/first")).rejects.toBeInstanceOf(RateLimitError);
+        expect(rateLimitSecondsLeft()).toBe(60);
     });
 
     it("blocks requests for a minute after a 429", async () => {
