@@ -269,6 +269,22 @@ describe("Win rates and opening preferences (US-44)", () => {
         expect(screen.getAllByText("Sicilian Defense: 1 (50%)")).toHaveLength(2);
     });
 
+    it("links each player to their full openings page (Epic 6)", async () => {
+        mockLichess({
+            "/api/user/magnus": makeUser("Magnus"),
+            "/api/user/hikaru": makeUser("Hikaru"),
+            "/api/games/user/magnus": gamesFor("magnus"),
+            "/api/games/user/hikaru": gamesFor("hikaru"),
+        });
+        renderCompare("/compare?p1=magnus&p2=hikaru");
+
+        fireEvent.click(await screen.findByRole("button", { name: "Load recent games" }));
+        const magnusLink = await screen.findByRole("link", { name: "See full analysis for Magnus" });
+        const hikaruLink = screen.getByRole("link", { name: "See full analysis for Hikaru" });
+        expect(magnusLink.getAttribute("href")).toBe("/players/Magnus/openings");
+        expect(hikaruLink.getAttribute("href")).toBe("/players/Hikaru/openings");
+    });
+
     it("shows an error if the games can't be loaded", async () => {
         mockLichess({
             "/api/user/magnus": makeUser("Magnus"),

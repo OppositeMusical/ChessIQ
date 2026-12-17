@@ -16,41 +16,65 @@ const blitz: PerfStat = {
   rank: 42,
 };
 
+// CORE_GAMES, in the order the list shows them. These always get a card, even with
+// no games ("puzzle" is one of them: it has games and a rating like the others).
+const GAME_MODE_HEADINGS = [
+  "BULLET",
+  "BLITZ",
+  "RAPID",
+  "CLASSICAL",
+  "ULTRABULLET",
+  "CORRESPONDENCE",
+  "CHESS960",
+  "ATOMIC",
+  "RACINGKINGS",
+  "KINGOFTHEHILL",
+  "THREECHECK",
+  "ANTICHESS",
+  "CRAZYHOUSE",
+  "HORDE",
+  "PUZZLE",
+];
+
+const headings = () =>
+  screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent);
+
 describe("PlayerModeList", () => {
-  it("shows every supported game and puzzle mode", () => {
+  it("always shows every game mode, but leaves out puzzle modes with no data", () => {
     render(<PlayerModeList user={player} />);
 
-    expect(
-      screen
-        .getAllByRole("heading", { level: 2 })
-        .map((heading) => heading.textContent),
-    ).toEqual([
-      "BULLET",
-      "BLITZ",
-      "RAPID",
-      "CLASSICAL",
-      "ULTRABULLET",
-      "CORRESPONDENCE",
-      "CHESS960",
-      "ATOMIC",
-      "RACINGKINGS",
-      "KINGOFTHEHILL",
-      "THREECHECK",
-      "ANTICHESS",
-      "CRAZYHOUSE",
-      "HORDE",
-      "PUZZLE",
-      "STORM",
-      "RACER",
-      "STREAK",
-    ]);
+    // No storm, racer or streak data, so those cards are left out.
+    expect(headings()).toEqual(GAME_MODE_HEADINGS);
   });
 
-  it("uses zero games and runs when performance data is missing", () => {
+  it("shows storm, racer and streak after the game modes when Lichess has data", () => {
+    render(
+      <PlayerModeList
+        user={{
+          ...player,
+          perfs: {
+            storm: { runs: 1, score: 10 },
+            racer: { runs: 1, score: 10 },
+            streak: { runs: 1, score: 10 },
+          },
+        }}
+      />,
+    );
+
+    expect(headings()).toEqual([...GAME_MODE_HEADINGS, "STORM", "RACER", "STREAK"]);
+  });
+
+  it("shows only the puzzle modes Lichess has data for", () => {
+    render(<PlayerModeList user={{ ...player, perfs: { racer: { runs: 2, score: 24 } } }} />);
+
+    expect(headings()).toEqual([...GAME_MODE_HEADINGS, "RACER"]);
+  });
+
+  it("uses zero games when performance data is missing", () => {
     render(<PlayerModeList user={player} />);
 
     expect(screen.getAllByText("Games: 0")).toHaveLength(15);
-    expect(screen.getAllByText("Runs: 0")).toHaveLength(3);
+    expect(screen.queryByText(/Runs:/)).toBeNull();
     expect(screen.queryByText(/Rating:/)).toBeNull();
     expect(screen.queryByText(/Rank:/)).toBeNull();
     expect(screen.queryByText(/Score:/)).toBeNull();
@@ -65,30 +89,30 @@ describe("PlayerModeList", () => {
     expect(screen.getByText(/Rank: 42/).textContent).toBe("Rank: 42");
   });
 
-  it.each([-12, 0])("shows progress %i after the rating without adding a plus sign", (prog) => {
-    const performance = { ...blitz, prog };
-    // Lichess JSON allows numeric progress beyond the local type's literal 19.
-    render(
-      <PlayerModeList
-        user={{
-          ...player,
-          perfs: { blitz: performance as PerfStat },
-        }}
-      />,
-    );
+  it("shows negative progress after the rating without adding a plus sign", () => {
+    render(<PlayerModeList user={{ ...player, perfs: { blitz: { ...blitz, prog: -12 } } }} />);
 
     expect(screen.getByText(/Rating: 1900/).textContent).toBe(
-      `Games: 24 | Rating: 1900 ${prog}`,
+      "Games: 24 | Rating: 1900 -12",
     );
     expect(screen.getByText(/Rank: 42/).textContent).toBe("Rank: 42");
   });
 
-  it("shows progress after a provisional rating without a rank", () => {
+  it("shows no progress when it is 0", () => {
+    render(<PlayerModeList user={{ ...player, perfs: { blitz: { ...blitz, prog: 0 } } }} />);
+
+    // Nothing after the rating: a 0 used to appear here in red.
+    expect(screen.getByText(/Rating: 1900/).textContent).toBe("Games: 24 | Rating: 1900");
+  });
+
+  it("shows progress after a provisional rating, and no rank when Lichess sends none", () => {
+    // Lichess leaves the rank out for provisional ratings, so this fixture does too.
+    const { rank: _rank, ...unranked } = blitz;
     render(
       <PlayerModeList
         user={{
           ...player,
-          perfs: { blitz: { ...blitz, prov: true } },
+          perfs: { blitz: { ...unranked, prov: true } },
         }}
       />,
     );
@@ -96,6 +120,12 @@ describe("PlayerModeList", () => {
     expect(screen.getByText(/Rating: 1900/).textContent).toBe(
       "Games: 24 | Rating: 1900 +19",
     );
+    expect(screen.queryByText(/Rank:/)).toBeNull();
+  });
+
+  it("shows no rank when it is 0", () => {
+    render(<PlayerModeList user={{ ...player, perfs: { blitz: { ...blitz, rank: 0 } } }} />);
+
     expect(screen.queryByText(/Rank:/)).toBeNull();
   });
 
@@ -142,7 +172,8 @@ describe("PlayerModeList", () => {
       />,
     );
 
-    expect(screen.getAllByText("Runs: 0")).toHaveLength(3);
+    // Storm has data (0 runs), so it gets a card; racer and streak have none.
+    expect(screen.getAllByText("Runs: 0")).toHaveLength(1);
     expect(screen.queryByText(/Score:/)).toBeNull();
   });
 });

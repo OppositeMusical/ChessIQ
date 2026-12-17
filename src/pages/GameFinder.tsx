@@ -1,8 +1,8 @@
-import { Box, Grid, InputBase, MenuItem, Paper, Select, Stack, Typography } from "@mui/material"
+import { Box, Button, Grid, InputBase, MenuItem, Paper, Select, Stack, Typography } from "@mui/material"
 import type { LichessGame } from "../types/comparison";
 import { useEffect, useRef, useState } from "react";
 import { fetchRecentGames } from "../services/comparisonService";
-import { useParams } from "react-router-dom";
+import { Link as RouterLink, useParams } from "react-router-dom";
 import GameCard from "../components/chess/GameCard";
 
 function GameFinder() {
@@ -53,6 +53,21 @@ function GameFinder() {
       <Typography variant="h1" sx={{ textAlign: "center", margin: "1%" }}>
         {username}
       </Typography>
+      {/*
+        Epic 6: someone browsing a player's games is likely to want the summary of
+        those games too, so link straight to it instead of making them go back to
+        the profile. It's a real link (not a click handler), so it can be opened in
+        a new tab. The openings page downloads its own games, so nothing loads here.
+      */}
+      <Box sx={{ textAlign: "center", mb: 2 }}>
+        <Button
+          variant="outlined"
+          component={RouterLink}
+          to={`/players/${encodeURIComponent(username)}/openings`}
+        >
+          Openings and playing style
+        </Button>
+      </Box>
       <Stack sx={{ position: "relative", alignItems: "center" }}>
         <Paper
           component="form"

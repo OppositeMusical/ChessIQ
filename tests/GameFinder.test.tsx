@@ -51,6 +51,16 @@ describe("GameFinder page", () => {
         expect(screen.getByRole("link", { name: "Magnus vs. Other" })).toBeTruthy();
     });
 
+    it("links to the player's openings page (Epic 6)", async () => {
+        fetchRecentGamesMock.mockResolvedValueOnce([]);
+
+        renderFinder();
+
+        const link = screen.getByRole("link", { name: "Openings and playing style" });
+        expect(link.getAttribute("href")).toBe("/players/Magnus/openings");
+        await waitFor(() => expect(fetchRecentGamesMock).toHaveBeenCalled());
+    });
+
     it("filters by opponent name and result", async () => {
         fetchRecentGamesMock.mockResolvedValueOnce([
             makeGame({ id: "g1", players: { white: { user: { id: "magnus", name: "Magnus" } }, black: { user: { id: "hikaru", name: "Hikaru" } } }, winner: "white" }),

@@ -124,14 +124,29 @@ export function formatScore(score: number): string {
 
 // Statuses of games that never properly finished. They don't count as a win, draw
 // or loss, so they're left out of win rates.
-const UNFINISHED_STATUSES = new Set(["created", "started", "aborted", "noStart", "unknownFinish"]);
+export const UNFINISHED_STATUSES = new Set(["created", "started", "aborted", "noStart", "unknownFinish"]);
+
+/**
+ * Groups an opening's variations into their family:
+ * "Sicilian Defense: Najdorf Variation" → "Sicilian Defense".
+ */
+export function openingFamily(name: string): string {
+    return name.split(":")[0].trim();
+}
+
+/** Which color this player had, or null if they weren't in the game. `userId` can be in any case. */
+export function playerColor(game: LichessGame, userId: string): "white" | "black" | null {
+    const id = userId.toLowerCase();
+    if (game.players.white.user?.id === id) return "white";
+    if (game.players.black.user?.id === id) return "black";
+    return null;
+}
 
 /**
  * A player's results and most-played openings in a list of their games (US-44).
  * Everything is counted from `userId`'s side of the board.
  */
 export function summarizeGames(games: LichessGame[], userId: string): GameStats {
-    const id = userId.toLowerCase();
     let wins = 0;
     let draws = 0;
     let losses = 0;
@@ -140,8 +155,8 @@ export function summarizeGames(games: LichessGame[], userId: string): GameStats 
     for (const game of games) {
         if (UNFINISHED_STATUSES.has(game.status)) continue;
 
-        // Which colour was this player? Skip games they weren't in (shouldn't happen).
-        const color = game.players.white.user?.id === id ? "white" : game.players.black.user?.id === id ? "black" : null;
+        // Skip games the player wasn't in (shouldn't happen).
+        const color = playerColor(game, userId);
         if (!color) continue;
 
         if (!game.winner) draws++;
@@ -149,9 +164,7 @@ export function summarizeGames(games: LichessGame[], userId: string): GameStats 
         else losses++;
 
         if (game.opening) {
-            // Group variations into their family:
-            // "Sicilian Defense: Najdorf Variation" → "Sicilian Defense".
-            const family = game.opening.name.split(":")[0].trim();
+            const family = openingFamily(game.opening.name);
             openingCounts.set(family, (openingCounts.get(family) ?? 0) + 1);
         }
     }

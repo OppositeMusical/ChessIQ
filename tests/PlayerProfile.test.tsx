@@ -5,11 +5,28 @@ import { PlayerProfile } from '../src/pages/PlayerProfile';
 import { AuthProvider } from '../src/context/AuthProvider';
 import { fetchFullPlayerData } from '../src/services/playerService';
 import type { PlayerProfileData } from '../src/types/player';
+import { mockLichess } from './lichessMock';
+import { fetchRecentGames } from '../src/services/comparisonService';
 
 // Keep real validation and children while replacing the boundary that fetches data.
+//
+// The profile also loads rating history, recent games and recent activity. Those
+// used to reach the real Lichess, so whether a failed request's error alert
+// appeared before a test's checks depended on the network, and some tests failed
+// only some of the time. They now answer at once with no data.
 vi.mock('../src/services/playerService', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../src/services/playerService')>();
-    return { ...actual, fetchFullPlayerData: vi.fn() };
+    return {
+        ...actual,
+        fetchFullPlayerData: vi.fn(),
+        fetchRatingHistory: vi.fn(async () => []),
+        fetchPlayerActivity: vi.fn(async () => []),
+    };
+});
+
+vi.mock('../src/services/comparisonService', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('../src/services/comparisonService')>();
+    return { ...actual, fetchRecentGames: vi.fn(async () => []) };
 });
 
 const fetchPlayerData = vi.mocked(fetchFullPlayerData);
@@ -47,6 +64,8 @@ function renderProfile(path = '/players/DrNykterstein') {
                 <Routes>
                     <Route path="/players" element={<PlayerProfile />} />
                     <Route path="/players/:username" element={<PlayerProfile />} />
+                    {/* Stand-in for the Epic 6 openings page, so tests can see the profile's button lead there. */}
+                    <Route path="/players/:username/openings" element={<h1>Openings page</h1>} />
                 </Routes>
             </AuthProvider>
         </MemoryRouter>,
@@ -56,6 +75,9 @@ function renderProfile(path = '/players/DrNykterstein') {
 beforeEach(() => {
     fetchPlayerData.mockReset();
     vi.spyOn(console, 'log').mockImplementation(() => {});
+    // Safety net: any request not mocked above gets a 404 instead of reaching the
+    // real Lichess, so a missed request fails the same way on every run.
+    mockLichess({});
 });
 
 afterEach(() => {
@@ -97,6 +119,17 @@ describe('Player profile loading and data', () => {
         expect(screen.getByText('Games: 42 | Rating: 2400')).toBeTruthy();
         expect(screen.getByRole('heading', { name: 'STORM' })).toBeTruthy();
         expect(screen.getByText('Runs: 6 | Score: 35')).toBeTruthy();
+    });
+
+    it('opens the player\'s openings page from the profile (Epic 6)', async () => {
+        fetchPlayerData.mockResolvedValueOnce(profileData());
+        renderProfile();
+        await screen.findByRole('heading', { level: 1, name: 'DrNykterstein' });
+
+        fireEvent.click(screen.getByRole('button', { name: 'Openings and playing style' }));
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Openings page' })).toBeTruthy();
+        expect(screen.queryByRole('heading', { level: 1, name: 'DrNykterstein' })).toBeNull();
     });
 
     it('fetches the next username and shows loading during a route parameter change', async () => {
@@ -145,6 +178,16 @@ describe('Player profile failures and recovery', () => {
         expect(screen.getByRole('button', { name: 'search' })).toBeTruthy();
         expect(screen.queryByRole('heading', { name: 'DrNykterstein' })).toBeNull();
         expect(screen.queryByText(/Loading profile/)).toBeNull();
+    });
+
+    it('shows an error when the recent games fail to load', async () => {
+        fetchPlayerData.mockResolvedValueOnce(profileData());
+        vi.mocked(fetchRecentGames).mockRejectedValueOnce(new Error("Couldn't load DrNykterstein's games (HTTP 429)."));
+        renderProfile();
+
+        expect((await screen.findByRole('alert')).textContent).toBe("Couldn't load DrNykterstein's games (HTTP 429).");
+        // The rest of the profile still shows.
+        expect(screen.getByRole('heading', { level: 1, name: 'DrNykterstein' })).toBeTruthy();
     });
 
     it('lets the user search for another profile after a failed lookup', async () => {

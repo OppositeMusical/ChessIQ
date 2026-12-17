@@ -1,5 +1,6 @@
 /**
- * Tests for the navbar's signed-in state and logout (US-36).
+ * Tests for the navbar's signed-in state and logout (US-36), and for routes
+ * that are easiest to check through the whole app (the Epic 6 openings page).
  *
  * These render the real <App /> (every route, the layout and ProtectedRoute)
  * inside BrowserRouter rather than MemoryRouter. BrowserRouter uses jsdom's
@@ -12,6 +13,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "../src/App";
 import { AuthProvider } from "../src/context/AuthProvider";
 import { getSession, register } from "../src/services/authService";
+import { mockLichess } from "./lichessMock";
 
 // Starts the app at `path`, like typing a URL into the address bar.
 function renderAppAt(path: string) {
@@ -143,5 +145,19 @@ describe("Logging out (US-36)", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/players"));
     expect(pageHeading("Player Search")).toBeTruthy();
     expect(pageHeading(/Welcome back/)).toBeNull();
+  });
+});
+
+describe("Openings route (Epic 6)", () => {
+  it("shows the openings page at /players/:username/openings, without logging in", async () => {
+    // The page downloads games as soon as it opens; answer with "no games"
+    // so the test never contacts the real Lichess.
+    mockLichess({ "/api/games/user/magnus": "" });
+    renderAppAt("/players/magnus/openings");
+
+    expect(pageHeading("magnus's openings and playing style")).toBeTruthy();
+    // Not a protected page: anyone can look up a player, so no redirect to /login.
+    expect(pageHeading("Log in")).toBeNull();
+    expect(await screen.findByText(/no finished standard games/)).toBeTruthy();
   });
 });
