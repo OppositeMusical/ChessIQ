@@ -45,6 +45,9 @@ export function PlayerProfile() {
     setRatingError(null);
     setRatingHistory([]);
 
+    // Clear the last player's games error, now that it's shown on the page.
+    setGamesError(null);
+
     if (!username) {
       setError("Username is missing.");
       setData(null);
@@ -103,7 +106,7 @@ export function PlayerProfile() {
 
   const { user, status } = data;
 
-  let gameCards = games.map((game, index) => {
+  let gameCards = games.map((game) => {
     return <GameCard game={game} player={user.username} key={game.id} />;
   });
 
@@ -170,7 +173,9 @@ export function PlayerProfile() {
           >
             Openings and playing style
           </Button>
-          {gameCards}
+          {/* gamesError was stored but never shown, so a failed download just
+              looked like a player with no games. Show it like the rating error. */}
+          {gamesError ? <Alert severity="error">{gamesError}</Alert> : gameCards}
         </Stack>
         <Grid>
           <PlayerModeList user={user} />
